@@ -1,0 +1,232 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import { CATEGORY_META } from '@/lib/categories';
+import { ERA_LABELS, SUB_ERA_LABELS } from '@/lib/eras';
+import { CATEGORIES, ERAS, SUB_ERAS, type Category, type Era } from '@/lib/schema';
+import { matchesQuery } from '@/lib/search';
+import { BoardCard, type CardEvent } from './BoardCard';
+
+export type BoardEvent = CardEvent & {
+  era: Era | null;
+  subEra?: (typeof SUB_ERAS)[number] | null;
+  body: string;
+  tags: string[];
+};
+
+type View = 'detallada' | 'compacta';
+
+/** Clave en sessionStorage con el orden visible (para las flechas del modal). */
+export const BOARD_ORDER_KEY = 'tablero:orden';
+
+function readUrlState() {
+  const p = new URLSearchParams(window.location.search);
+  const cats = (p.get('cat') ?? '').split(',').filter((c): c is Category => (CATEGORIES as readonly string[]).includes(c));
+  return {
+    query: p.get('q') ?? '',
+    categories: cats,
+    onlyDance: p.get('danza') === '1',
+    view: (p.get('vista') === 'compacta' ? 'compacta' : 'detallada') as View,
+  };
+}
+
+export function Board({ events }: { events: BoardEvent[] }) {
+  const [query, setQuery] = useState('');
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [onlyDance, setOnlyDance] = useState(false);
+  const [view, setView] = useState<View>('detallada');
+  const [hydratedFromUrl, setHydratedFromUrl] = useState(false);
+
+  // Estado inicial desde la URL (para compartir un tablero filtrado). Sólo en el cliente.
+  useEffect(() => {
+    const s = readUrlState();
+    /* eslint-disable react-hooks/set-state-in-effect -- sincronización única con la URL al montar */
+    setQuery(s.query);
+    setCategories(s.categories);
+    setOnlyDance(s.onlyDance);
+    setView(s.view);
+    setHydratedFromUrl(true);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
+
+  // Estado → URL (sin recargar ni agregar entradas al historial)
+  useEffect(() => {
+    if (!hydratedFromUrl) return;
+    const p = new URLSearchParams();
+    if (query) p.set('q', query);
+    if (categories.length) p.set('cat', categories.join(','));
+    if (onlyDance) p.set('danza', '1');
+    if (view === 'compacta') p.set('vista', 'compacta');
+    const qs = p.toString();
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${qs ? `?${qs}` : ''}`);
+  }, [query, categories, onlyDance, view, hydratedFromUrl]);
+
+  const visible = useMemo(
+    () =>
+      events.filter((e) => {
+        if (onlyDance && !e.isDance) return false;
+        if (categories.length && ![e.category, ...e.extraCategories].some((c) => categories.includes(c))) return false;
+        return matchesQuery(
+          [e.title, e.summary, e.body, e.dateLabel, e.year ?? '', e.tags.join(' '), CATEGORY_META[e.category].label].join(' '),
+          query,
+        );
+      }),
+    [events, onlyDance, categories, query],
+  );
+
+  // Orden visible → sessionStorage (el modal lo usa para "anterior / siguiente")
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(BOARD_ORDER_KEY, JSON.stringify(visible.map((e) => e.slug)));
+    } catch {
+      /* modo privado sin storage */
+    }
+  }, [visible]);
+
+  const rows = useMemo(() => {
+    const byEra = new Map<Era | null, BoardEvent[]>();
+    for (const e of visible) byEra.set(e.era, [...(byEra.get(e.era) ?? []), e]);
+    return [...ERAS, null].map((era) => ({ era, events: byEra.get(era) ?? [] })).filter((r) => r.events.length);
+  }, [visible]);
+
+  const compact = view === 'compacta';
+  const filtering = Boolean(query || categories.length || onlyDance);
+
+  const toggleCategory = (c: Category) =>
+    setCategories((cs) => (cs.includes(c) ? cs.filter((x) => x !== c) : [...cs, c]));
+
+  const clear = () => {
+    setQuery('');
+    setCategories([]);
+    setOnlyDance(false);
+  };
+
+  return (
+    <div>
+      {/* ───────── Controles ───────── */}
+      <div className="z-30 border-b-2 border-slat/60 bg-kraft-200/95 md:sticky md:top-[52px] md:backdrop-blur md:supports-[backdrop-filter]:bg-kraft-200/85">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="relative min-w-0 flex-1 basis-56">
+              <span className="sr-only">Buscar en el tablero</span>
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Buscar: Charleston, Cole, Harlem…"
+                className="w-full rounded border-2 border-ink bg-paper px-3 py-2 text-base placeholder:text-kraft-700"
+              />
+            </label>
+            <label className="flex cursor-pointer items-center gap-2 font-bold">
+              <input
+                type="checkbox"
+                role="switch"
+                checked={onlyDance}
+                onChange={(e) => setOnlyDance(e.target.checked)}
+                className="h-5 w-5 accent-ink"
+              />
+              Solo danza
+            </label>
+            <div role="group" aria-label="Vista" className="flex overflow-hidden rounded border-2 border-ink">
+              {(['detallada', 'compacta'] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  aria-pressed={view === v}
+                  onClick={() => setView(v)}
+                  className="px-3 py-1.5 text-sm font-bold capitalize aria-pressed:bg-ink aria-pressed:text-paper"
+                >
+                  {v}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div role="group" aria-label="Filtrar por categoría" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+            {CATEGORIES.map((c) => {
+              const on = categories.includes(c);
+              return (
+                <button
+                  key={c}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => toggleCategory(c)}
+                  className={`flex shrink-0 items-center gap-1.5 rounded-full border-2 px-3 py-1 text-sm font-bold ${
+                    on ? `border-ink ${CATEGORY_META[c].className}` : 'border-ink/40 bg-paper/60'
+                  }`}
+                >
+                  <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${CATEGORY_META[c].dot}`} />
+                  {CATEGORY_META[c].label}
+                </button>
+              );
+            })}
+          </div>
+          <p aria-live="polite" className="text-sm">
+            {visible.length} {visible.length === 1 ? 'tarjeta' : 'tarjetas'}
+            {filtering && (
+              <>
+                {' '}
+                ·{' '}
+                <button type="button" onClick={clear} className="font-bold underline underline-offset-2">
+                  Quitar filtros
+                </button>
+              </>
+            )}
+          </p>
+        </div>
+      </div>
+
+      {/* ───────── Filas ───────── */}
+      <div className={`mx-auto max-w-7xl px-2 sm:px-4 ${compact ? 'py-3' : 'py-6'}`}>
+        {rows.length === 0 && (
+          <p className="pinned mx-auto mt-10 max-w-md p-6 text-center text-lg">No hay tarjetas que coincidan.</p>
+        )}
+        {rows.map(({ era, events: rowEvents }) => (
+          <section key={era ?? 'sin-fecha'} aria-label={era ? ERA_LABELS[era] : 'Fechas a completar'}>
+            <div className={`flex ${compact ? 'gap-2 py-3' : 'gap-3 py-6'}`}>
+              <h2
+                className={`marker sticky top-24 shrink-0 select-none self-start text-kraft-700 [writing-mode:vertical-rl] rotate-180 md:top-56 ${
+                  compact ? 'w-6 text-lg' : 'w-8 text-2xl sm:w-12 sm:text-4xl'
+                }`}
+              >
+                {era ? ERA_LABELS[era] : 'Sin fecha'}
+              </h2>
+              <div className="min-w-0 flex-1">
+                {era === 'pre1900'
+                  ? SUB_ERAS.map((sub) => {
+                      const subEvents = rowEvents.filter((e) => (e.subEra ?? 's19') === sub);
+                      if (!subEvents.length) return null;
+                      return (
+                        <div key={sub} className="mb-4 last:mb-0">
+                          <h3 className="mb-3 text-sm font-bold uppercase tracking-widest text-kraft-900">
+                            {SUB_ERA_LABELS[sub]}
+                          </h3>
+                          <CardRow events={subEvents} compact={compact} />
+                        </div>
+                      );
+                    })
+                  : <CardRow events={rowEvents} compact={compact} />}
+              </div>
+            </div>
+            <div className="slat" aria-hidden="true" />
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function CardRow({ events, compact }: { events: BoardEvent[]; compact: boolean }) {
+  return (
+    <ul
+      className={`flex gap-x-5 gap-y-6 px-1 pt-3 ${
+        compact ? 'flex-wrap gap-x-3 gap-y-4' : 'snap-x snap-mandatory overflow-x-auto pb-4 md:flex-wrap md:overflow-visible'
+      }`}
+    >
+      {events.map((e) => (
+        <li key={e.slug} className="shrink-0">
+          <BoardCard event={e} compact={compact} />
+        </li>
+      ))}
+    </ul>
+  );
+}

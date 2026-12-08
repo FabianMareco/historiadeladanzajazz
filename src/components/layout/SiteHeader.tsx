@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { MobileNav } from './MobileNav';
@@ -42,7 +43,14 @@ export async function SiteHeader() {
             ))}
           </ul>
         </nav>
-        <MobileNav items={items} label={t('menu')} />
+        {/* usePathname es dato de la URL: se resuelve en el cliente */}
+        <Suspense
+          fallback={
+            <span className="marker rounded border-2 border-ink px-3 py-1 text-sm md:hidden">{t('menu')}</span>
+          }
+        >
+          <MobileNav items={items} label={t('menu')} />
+        </Suspense>
       </div>
     </header>
   );

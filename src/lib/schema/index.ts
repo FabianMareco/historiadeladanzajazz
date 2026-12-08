@@ -108,7 +108,8 @@ export const eventSchema = editableSchema.extend({
   yearEnd: z.number().int().min(1400).max(2100).nullable().optional(),
   approx: z.boolean().default(false),
   dateLabel: z.string().max(80).default(''),
-  era: z.enum(ERAS),
+  /** Fila del tablero. null = fecha desconocida → fila "Fechas a completar". */
+  era: z.enum(ERAS).nullable(),
   subEra: z.enum(SUB_ERAS).nullable().optional(),
   category: z.enum(CATEGORIES),
   extraCategories: z.array(z.enum(CATEGORIES)).default([]),

@@ -12,7 +12,7 @@ Investigación y contenido: **Fabián Mareco**.
 | Fase | Contenido | Estado |
 |---|---|---|
 | 1 | Setup, Firebase, Auth, reglas de seguridad | ✔ |
-| 2 | Tablero con datos semilla, filtros, buscador, modal | pendiente |
+| 2 | Tablero con datos semilla, filtros, buscador, modal | ✔ |
 | 3 | Administración ("+ Agregar", edición, Storage) | pendiente |
 | 4 | Linaje | pendiente |
 | 5 | Mapa del viaje | pendiente |
@@ -33,7 +33,7 @@ cp .env.example .env.local   # y completalo (ver abajo)
 npm run dev                  # http://localhost:3000
 ```
 
-Sin Firebase configurado el sitio igual funciona: muestra el contenido público, y la administración avisa que falta configurar.
+Sin Firebase configurado el sitio igual funciona: muestra el **contenido semilla incluido en el código** (`src/content/seed/`), y la administración avisa que falta configurar. Con Firebase configurado, el contenido sale de Firestore.
 
 ### Desarrollo con emuladores (sin tocar producción)
 
@@ -46,6 +46,7 @@ npm run emulators            # Auth, Firestore, Storage + UI en http://localhost
 En otra:
 
 ```bash
+npm run seed -- --emulator
 npm run admins:add -- --emulator tu-email@gmail.com
 npm run dev:emulators
 ```
@@ -72,6 +73,21 @@ npm run dev:emulators
    ```bash
    GOOGLE_APPLICATION_CREDENTIALS=ruta/al/service-account.json npm run admins:add -- tu-email@gmail.com
    ```
+
+9. Cargá el contenido semilla:
+   ```bash
+   GOOGLE_APPLICATION_CREDENTIALS=ruta/al/service-account.json npm run seed
+   ```
+
+## Contenido semilla
+
+Está en `src/content/seed/` (tarjetas, personas, lugares, fuentes y notas privadas con las correcciones del tablero físico).
+
+- `npm run seed` es **idempotente**: los IDs son los slugs, así que correrlo de nuevo no duplica nada.
+- Sin `--force`, sólo crea lo que falta: **no pisa lo que editaste desde el admin**.
+- `npm run seed -- --force` sobreescribe los campos sembrados (pide confirmación; `--yes` la saltea).
+- Lo marcado ⚠ entra con `verified: false`; las fechas desconocidas quedan vacías y van a la fila «Sin fecha».
+- Las personas «a completar» entran como **borrador**: no se ven en el sitio público hasta publicarlas.
 
 ## Variables de entorno
 
@@ -102,6 +118,7 @@ Ver [`.env.example`](.env.example).
 | `npm run lint` · `npm run typecheck` | Calidad de código |
 | `npm test` | Tests unitarios (Vitest) |
 | `npm run test:rules` | Tests de las reglas de seguridad (con emuladores) |
+| `npm run seed` | Carga el contenido semilla (`--emulator`, `--force`) |
 | `npm run admins:add` | Agrega admins (`--emulator` para local) |
 | `npm run deploy:rules` | Publica reglas e índices de Firestore y Storage |
 

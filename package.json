@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:rules": "firebase emulators:exec --only firestore,storage --project demo-danza-jazz \"vitest run -c vitest.rules.config.mts\"",
     "deploy:rules": "firebase deploy --only firestore:rules,firestore:indexes,storage",
-    "admins:add": "tsx scripts/add-admins.mts"
+    "admins:add": "tsx scripts/add-admins.mts",
+    "seed": "tsx scripts/seed.mts"
   },
   "dependencies": {
     "firebase": "^13.4.0",

@@ -46,11 +46,11 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default async function LocaleLayout({ children, params }: LayoutProps<'/[locale]'>) {
+export default async function LocaleLayout({ children, modal, params }: LayoutProps<'/[locale]'>) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const messages = await getMessages();
+  const messages = await getMessages({ locale });
 
   return (
     <html lang={locale} className={`${marker.variable} ${atkinson.variable}`}>
@@ -61,6 +61,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
             <main id="contenido" className="flex-1">
               {children}
             </main>
+            {modal}
             <SiteFooter />
           </AuthProvider>
         </NextIntlClientProvider>
