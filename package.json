@@ -1,0 +1,45 @@
+{
+  "name": "historia-danza-jazz",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "dev:emulators": "NEXT_PUBLIC_USE_FIREBASE_EMULATORS=true next dev",
+    "emulators": "firebase emulators:start --project demo-danza-jazz",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:rules": "firebase emulators:exec --only firestore,storage --project demo-danza-jazz \"vitest run -c vitest.rules.config.mts\"",
+    "deploy:rules": "firebase deploy --only firestore:rules,firestore:indexes,storage",
+    "admins:add": "tsx scripts/add-admins.mts"
+  },
+  "dependencies": {
+    "firebase": "^13.4.0",
+    "firebase-admin": "^14.5.1",
+    "framer-motion": "^15.0.2",
+    "next": "16.5.1",
+    "next-intl": "^4.17.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "dotenv": "^18.0.10",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "firebase-tools": "^15.38.1",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,1 +1,113 @@
-# historiadeladanzajazz
+# Historia de la Danza Jazz
+
+Sitio interactivo —un tablero de investigación vivo— que recorre la historia de la danza jazz desde sus raíces africanas hasta su llegada y desarrollo en Argentina.
+
+Investigación y contenido: **Fabián Mareco**.
+
+- Plan técnico, estructura y modelo de datos: [`docs/PLAN.md`](docs/PLAN.md)
+- Stack: Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind CSS 4 · Firebase (Firestore, Storage, Auth con Google) · next-intl · Vercel
+
+## Estado
+
+| Fase | Contenido | Estado |
+|---|---|---|
+| 1 | Setup, Firebase, Auth, reglas de seguridad | ✔ |
+| 2 | Tablero con datos semilla, filtros, buscador, modal | pendiente |
+| 3 | Administración ("+ Agregar", edición, Storage) | pendiente |
+| 4 | Linaje | pendiente |
+| 5 | Mapa del viaje | pendiente |
+| 6 | Raíces y Estilos | pendiente |
+| 7 | Modo presentación y bibliografía | pendiente |
+| 8 | Modo estudio, i18n, SEO, PWA | pendiente |
+
+## Requisitos
+
+- Node.js 22 o superior
+- Java 21+ (sólo para los emuladores de Firebase en desarrollo)
+
+## Instalación
+
+```bash
+npm install
+cp .env.example .env.local   # y completalo (ver abajo)
+npm run dev                  # http://localhost:3000
+```
+
+Sin Firebase configurado el sitio igual funciona: muestra el contenido público, y la administración avisa que falta configurar.
+
+### Desarrollo con emuladores (sin tocar producción)
+
+En una terminal:
+
+```bash
+npm run emulators            # Auth, Firestore, Storage + UI en http://localhost:4000
+```
+
+En otra:
+
+```bash
+npm run admins:add -- --emulator tu-email@gmail.com
+npm run dev:emulators
+```
+
+## Configurar Firebase (una sola vez)
+
+1. Creá un proyecto en <https://console.firebase.google.com>.
+2. **Firestore Database** → Crear base de datos (modo producción; región sugerida `southamerica-east1`).
+3. **Storage** → Comenzar.
+4. **Authentication** → Método de acceso → habilitá **Google**. En *Configuración → Dominios autorizados* agregá el dominio de Vercel.
+5. **Configuración del proyecto → Tus apps → Web (`</>`)**: copiá la configuración a las variables `NEXT_PUBLIC_FIREBASE_*`.
+6. **Configuración del proyecto → Cuentas de servicio → Generar nueva clave privada**. Guardá el JSON **fuera del repo** y convertilo a base64 para `FIREBASE_SERVICE_ACCOUNT_KEY`:
+   ```bash
+   base64 -w0 ruta/al/service-account.json
+   ```
+   (en macOS: `base64 -i ruta/al/service-account.json`)
+7. Publicá las reglas e índices:
+   ```bash
+   npx firebase login
+   npx firebase use --add      # elegí tu proyecto
+   npm run deploy:rules
+   ```
+8. Dá permisos de edición (los emails van a la colección `admins`):
+   ```bash
+   GOOGLE_APPLICATION_CREDENTIALS=ruta/al/service-account.json npm run admins:add -- tu-email@gmail.com
+   ```
+
+## Variables de entorno
+
+Ver [`.env.example`](.env.example).
+
+| Variable | Secreta | Para qué |
+|---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | no | URL pública (Open Graph, sitemap) |
+| `NEXT_PUBLIC_FIREBASE_*` | no | Configuración web de Firebase |
+| `FIREBASE_SERVICE_ACCOUNT_KEY` | **sí** | Lectura en el servidor y verificación de admins |
+| `ADMIN_EMAILS` | no | Emails a cargar con `npm run admins:add` |
+| `NEXT_PUBLIC_USE_FIREBASE_EMULATORS` | no | `true` para usar los emuladores locales |
+
+## Deploy en Vercel
+
+1. En <https://vercel.com/new> importá el repo de GitHub (framework: Next.js, sin cambios de build).
+2. En *Settings → Environment Variables* cargá todas las variables de `.env.example` (no cargues `NEXT_PUBLIC_USE_FIREBASE_EMULATORS`, o ponelo en `false`).
+3. Deploy. Después agregá el dominio de Vercel en Firebase → Authentication → Dominios autorizados.
+
+## Scripts
+
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Servidor de desarrollo |
+| `npm run dev:emulators` | Desarrollo contra los emuladores |
+| `npm run emulators` | Levanta los emuladores de Firebase |
+| `npm run build` / `npm start` | Build y servidor de producción |
+| `npm run lint` · `npm run typecheck` | Calidad de código |
+| `npm test` | Tests unitarios (Vitest) |
+| `npm run test:rules` | Tests de las reglas de seguridad (con emuladores) |
+| `npm run admins:add` | Agrega admins (`--emulator` para local) |
+| `npm run deploy:rules` | Publica reglas e índices de Firestore y Storage |
+
+## Seguridad
+
+- Lectura pública sólo de contenido **publicado** y fuera de la papelera; las notas privadas sólo las ven admins.
+- Escritura sólo para emails en la colección `admins` con email verificado. Un admin no puede quitarse a sí mismo.
+- Storage: escritura sólo admins; imágenes ≤ 10 MB, materiales ≤ 25 MB, videos (mp4/webm) ≤ 50 MB.
+- La cuenta de servicio nunca va al repo (`.gitignore` excluye `.env*` y `service-account*.json`).

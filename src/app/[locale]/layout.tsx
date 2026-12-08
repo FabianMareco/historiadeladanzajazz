@@ -1,0 +1,70 @@
+import type { Metadata, Viewport } from 'next';
+import { Atkinson_Hyperlegible, Permanent_Marker } from 'next/font/google';
+import { notFound } from 'next/navigation';
+import { hasLocale, NextIntlClientProvider } from 'next-intl';
+import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
+import { routing } from '@/i18n/routing';
+import { AuthProvider } from '@/lib/auth/AuthProvider';
+import { SiteHeader } from '@/components/layout/SiteHeader';
+import { SiteFooter } from '@/components/layout/SiteFooter';
+import '../globals.css';
+
+const marker = Permanent_Marker({
+  weight: '400',
+  subsets: ['latin'],
+  variable: '--font-permanent-marker',
+  display: 'swap',
+});
+
+const atkinson = Atkinson_Hyperlegible({
+  weight: ['400', '700'],
+  style: ['normal', 'italic'],
+  subsets: ['latin'],
+  variable: '--font-atkinson',
+  display: 'swap',
+});
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'Site' });
+  return {
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
+    title: { default: t('title'), template: `%s · ${t('title')}` },
+    description: t('description'),
+    authors: [{ name: t('author') }],
+    openGraph: { type: 'website', siteName: t('title'), locale },
+  };
+}
+
+export const viewport: Viewport = {
+  themeColor: '#cfad7c',
+  width: 'device-width',
+  initialScale: 1,
+};
+
+export default async function LocaleLayout({ children, params }: LayoutProps<'/[locale]'>) {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  setRequestLocale(locale);
+  const messages = await getMessages();
+
+  return (
+    <html lang={locale} className={`${marker.variable} ${atkinson.variable}`}>
+      <body className="flex min-h-dvh flex-col">
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          <AuthProvider>
+            <SiteHeader />
+            <main id="contenido" className="flex-1">
+              {children}
+            </main>
+            <SiteFooter />
+          </AuthProvider>
+        </NextIntlClientProvider>
+      </body>
+    </html>
+  );
+}

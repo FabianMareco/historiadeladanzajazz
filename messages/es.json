@@ -1,0 +1,48 @@
+{
+  "Site": {
+    "title": "Historia de la Danza Jazz",
+    "description": "Un tablero de investigación vivo: la historia de la danza jazz desde sus raíces africanas hasta su llegada y desarrollo en Argentina.",
+    "author": "Fabián Mareco"
+  },
+  "Nav": {
+    "home": "Inicio",
+    "board": "Tablero",
+    "map": "Mapa",
+    "lineage": "Linaje",
+    "roots": "Raíces",
+    "styles": "Estilos",
+    "bibliography": "Bibliografía",
+    "present": "Presentar",
+    "study": "Estudio",
+    "skip": "Saltar al contenido",
+    "menu": "Menú"
+  },
+  "Home": {
+    "kicker": "Un tablero de investigación vivo",
+    "intro": "De los pueblos de África Occidental y Central arrancados de sus tierras a las aulas de Buenos Aires: el linaje de la danza jazz sigue vivo.",
+    "ways": "Cuatro formas de recorrer la historia",
+    "boardTitle": "Tablero",
+    "boardText": "La línea de tiempo, década por década.",
+    "mapTitle": "Mapa",
+    "mapText": "El viaje: de África a Buenos Aires.",
+    "lineageTitle": "Linaje",
+    "lineageText": "El árbol de maestras y maestros.",
+    "rootsTitle": "Raíces",
+    "rootsText": "La tesis: el caldo de cultivo del jazz.",
+    "soon": "En construcción"
+  },
+  "Admin": {
+    "title": "Administración",
+    "signIn": "Ingresar con Google",
+    "signOut": "Cerrar sesión",
+    "signedInAs": "Sesión iniciada como {email}",
+    "notAdmin": "Esta cuenta no tiene permisos de edición. Pedile a un administrador que agregue tu email.",
+    "isAdmin": "Tenés permisos de edición.",
+    "notConfigured": "Firebase todavía no está configurado. El sitio muestra el contenido semilla incluido; para editar, completá las variables de entorno (ver README).",
+    "loading": "Cargando…"
+  },
+  "NotFound": {
+    "title": "Esta tarjeta no está en el tablero",
+    "back": "Volver al inicio"
+  }
+}
