@@ -1,5 +1,6 @@
 import { Link } from '@/i18n/navigation';
 import { CATEGORY_META } from '@/lib/categories';
+import { lifeDates } from '@/lib/lineage';
 import type { EventDetailData } from '@/lib/content';
 import type { MediaItem } from '@/lib/schema';
 import { Markdown } from '@/components/ui/Markdown';
@@ -75,14 +76,14 @@ export function EventDetail({ data, titleId }: { data: EventDetailData; titleId:
               <h2 className="marker mb-2 text-xl">Personas</h2>
               <ul className="flex flex-wrap gap-2">
                 {people.map((p) => (
-                  <li key={p.slug} className="rounded bg-paper/70 px-2 py-1 text-sm font-bold">
-                    {p.name}
-                    {(p.born || p.died) && (
-                      <span className="font-normal">
-                        {' '}
-                        {p.born ? `★ ${p.born}` : ''} {p.died ? `† ${p.died}` : ''}
-                      </span>
-                    )}
+                  <li key={p.slug}>
+                    <Link
+                      href={`/persona/${p.slug}`}
+                      className="inline-block rounded border-2 border-ink/15 bg-paper px-2.5 py-1 text-sm font-bold transition-colors duration-150 hover:border-ink"
+                    >
+                      {p.name}
+                      {lifeDates(p) && <span className="tabular font-normal"> {lifeDates(p)}</span>}
+                    </Link>
                   </li>
                 ))}
               </ul>

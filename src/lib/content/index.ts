@@ -1,15 +1,17 @@
 import 'server-only';
 
 import { cacheLife, cacheTag } from 'next/cache';
-import { seedEvents, seedNotes, seedPeople, seedPlaces, seedSources } from '@/content/seed';
+import { seedEvents, seedLineage, seedNotes, seedPeople, seedPlaces, seedSources } from '@/content/seed';
 import { adminDb } from '@/lib/firebase/admin';
 import {
   eventSchema,
+  lineageEdgeSchema,
   noteSchema,
   personSchema,
   placeSchema,
   sourceSchema,
   type DanceEvent,
+  type LineageEdge,
   type Note,
   type Person,
   type Place,
@@ -21,6 +23,7 @@ import { plain } from '@/lib/plain';
 import { CONTENT_TAG } from './tags';
 
 export type PublicNote = Note & { id: string };
+export type PublicLineage = LineageEdge & { id: string };
 
 export type PublicContent = {
   events: DanceEvent[];
@@ -28,6 +31,7 @@ export type PublicContent = {
   places: Place[];
   sources: Source[];
   notes: PublicNote[];
+  lineage: PublicLineage[];
   /** De dónde salió el contenido: Firestore o el semilla incluido en el código. */
   origin: 'firestore' | 'seed';
 };
@@ -54,6 +58,12 @@ async function readCollection<S extends z.ZodType>(
 
 export { compareEvents } from '@/lib/order';
 
+/** Una relación sólo es pública si las dos personas también lo son. */
+function onlyBetween<T extends { from: string; to: string }>(edges: T[], people: Person[]): T[] {
+  const ids = new Set(people.map((p) => p.slug));
+  return edges.filter((e) => ids.has(e.from) && ids.has(e.to));
+}
+
 /** Todo el contenido público (publicado y fuera de la papelera), cacheado. */
 export async function getPublicContent(): Promise<PublicContent> {
   'use cache';
@@ -68,19 +78,29 @@ export async function getPublicContent(): Promise<PublicContent> {
       places: seedPlaces.filter(isLive),
       sources: seedSources.filter(isLive),
       notes: seedNotes.filter((n) => n.visibility === 'public' && !n.deletedAt),
+      lineage: onlyBetween(seedLineage.filter(isLive), seedPeople.filter(isLive)),
       origin: 'seed',
     };
   }
 
   const live = (d: Record<string, unknown>) => isLive(d as { status?: string; deletedAt?: string | null });
-  const [events, people, places, sources, notes] = await Promise.all([
+  const [events, people, places, sources, notes, lineage] = await Promise.all([
     readCollection('events', eventSchema, live),
     readCollection('people', personSchema, live),
     readCollection('places', placeSchema, live),
     readCollection('sources', sourceSchema, live),
     readCollection('notes', noteSchema, (d) => d.visibility === 'public' && !d.deletedAt),
+    readCollection('lineage', lineageEdgeSchema, live),
   ]);
-  return { events: events.sort(compareEvents), people, places, sources, notes, origin: 'firestore' };
+  return {
+    events: events.sort(compareEvents),
+    people,
+    places,
+    sources,
+    notes,
+    lineage: onlyBetween(lineage, people),
+    origin: 'firestore',
+  };
 }
 
 export async function getEventBySlug(slug: string) {
@@ -99,3 +119,17 @@ export async function getEventBySlug(slug: string) {
   };
 }
 export type EventDetailData = NonNullable<Awaited<ReturnType<typeof getEventBySlug>>>;
+
+/** Ficha de persona: datos, relaciones públicas, tarjetas del tablero y notas públicas. */
+export async function getPersonBySlug(slug: string) {
+  const content = await getPublicContent();
+  const person = content.people.find((p) => p.slug === slug);
+  if (!person) return null;
+  return {
+    person,
+    people: content.people,
+    lineage: content.lineage.filter((l) => l.from === slug || l.to === slug),
+    events: content.events.filter((e) => e.personIds.includes(slug)),
+    notes: content.notes.filter((n) => n.personId === slug),
+  };
+}

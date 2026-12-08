@@ -48,7 +48,7 @@ service cloud.firestore {
       allow read: if isPublic(resource.data) || isAdmin();
       allow create, update: if isAdmin()
         && validStatus(request.resource.data)
-        && request.resource.data.type in ['alumno_de', 'influencia', 'colega'];
+        && request.resource.data.type in ['alumno_de', 'influencia', 'colega', 'institucion'];
       allow delete: if isAdmin();
     }
 

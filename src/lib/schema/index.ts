@@ -29,7 +29,7 @@ export const ERAS = [
 ] as const;
 export const SUB_ERAS = ['s16-17', 's18', 's19'] as const;
 export const MEDIA_TYPES = ['image', 'youtube', 'vimeo', 'drive', 'video', 'pdf', 'link'] as const;
-export const LINEAGE_TYPES = ['alumno_de', 'influencia', 'colega'] as const;
+export const LINEAGE_TYPES = ['alumno_de', 'influencia', 'colega', 'institucion'] as const;
 export const PERSON_KINDS = ['persona', 'institucion'] as const;
 export const BRANCHES = ['principal', 'secundaria', 'argentina'] as const;
 export const SOURCE_TYPES = [
@@ -144,7 +144,10 @@ export type Person = z.infer<typeof personSchema>;
 export const lineageEdgeSchema = editableSchema.extend({
   from: z.string().min(1),
   to: z.string().min(1),
-  /** 'alumno_de': `from` fue alumno/a de `to`. 'influencia': `to` influyó en `from`. 'colega': simétrica. */
+  /**
+   * 'alumno_de': `from` fue alumno/a de `to`. 'influencia': `to` influyó en `from`. 'colega': simétrica.
+   * 'institucion': la persona `from` formó parte de la institución `to` (fundó, dirigió, enseñó, estudió).
+   */
   type: z.enum(LINEAGE_TYPES),
   note: z.string().optional(),
   sourceIds: z.array(z.string()).default([]),

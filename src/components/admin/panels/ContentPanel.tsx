@@ -8,7 +8,7 @@ import { useEditor, type EditorRequest } from '../EditorHost';
 
 type Tab = 'pendientes' | 'personas' | 'relaciones' | 'fuentes' | 'notas';
 
-const LINEAGE_LABEL = { alumno_de: 'alumno/a de', influencia: 'influencia de', colega: 'colega de' } as const;
+const LINEAGE_LABEL = { alumno_de: 'alumno/a de', influencia: 'influencia de', colega: 'colega de', institucion: 'formó parte de' } as const;
 
 export function ContentPanel() {
   const { ready } = useAdminData();

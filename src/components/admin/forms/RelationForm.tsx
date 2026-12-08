@@ -11,6 +11,7 @@ const TYPES: { value: LineageType; label: string }[] = [
   { value: 'alumno_de', label: 'fue alumno/a de' },
   { value: 'influencia', label: 'recibió la influencia de' },
   { value: 'colega', label: 'fue colega / contemporáneo/a de' },
+  { value: 'institucion', label: 'formó parte de (institución)' },
 ];
 
 export default function RelationForm({ id, from, onDone }: { id?: string; from?: string; onDone: () => void }) {

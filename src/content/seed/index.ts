@@ -2,17 +2,21 @@ import { eraFromYear, subEraFromYear } from '@/lib/eras';
 import { defaultOrder } from '@/lib/order';
 import {
   eventSchema,
+  lineageEdgeSchema,
+  lineageId,
   noteSchema,
   personSchema,
   placeSchema,
   sourceSchema,
   type DanceEvent,
+  type LineageEdge,
   type Note,
   type Person,
   type Place,
   type Source,
 } from '@/lib/schema';
 import { events as rawEvents } from './events';
+import { lineage as rawLineage } from './lineage';
 import { notes as rawNotes } from './notes';
 import { people as rawPeople } from './people';
 import { places as rawPlaces } from './places';
@@ -42,3 +46,9 @@ export const seedNotes: (Note & { id: string })[] = rawNotes.map((n) => ({
   id: n.id,
   ...noteSchema.parse({ ...n, ...stamps }),
 }));
+
+/** Relaciones del linaje; el id es determinístico (`from__tipo__to`) para que la semilla no duplique. */
+export const seedLineage: (LineageEdge & { id: string })[] = rawLineage.map((l) => {
+  const parsed = lineageEdgeSchema.parse(withDefaults(l));
+  return { id: lineageId(parsed), ...parsed };
+});

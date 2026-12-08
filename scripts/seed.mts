@@ -13,7 +13,7 @@ import 'dotenv/config';
 import { createInterface } from 'node:readline/promises';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { initScriptAdmin } from './lib-admin.mts';
-import { seedEvents, seedNotes, seedPeople, seedPlaces, seedSources } from '../src/content/seed/index.ts';
+import { seedEvents, seedLineage, seedNotes, seedPeople, seedPlaces, seedSources } from '../src/content/seed/index.ts';
 
 const force = process.argv.includes('--force');
 const yes = process.argv.includes('--yes');
@@ -77,6 +77,7 @@ async function seedCollection(name: string, items: (Doc & { slug?: string; id?: 
 console.log(`Sembrando en ${target}${force ? ' (--force)' : ''}…`);
 await seedCollection('sources', seedSources);
 await seedCollection('people', seedPeople);
+await seedCollection('lineage', seedLineage);
 await seedCollection('places', seedPlaces);
 await seedCollection('events', seedEvents);
 await seedCollection('notes', seedNotes);

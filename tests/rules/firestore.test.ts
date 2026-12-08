@@ -122,6 +122,14 @@ describe('admin', () => {
     await expect(setDoc(doc(db, 'events/malo2'), { title: 'x', category: 'estilo' })).rejects.toThrow();
   });
 
+  it('crea relaciones de linaje (también con instituciones) y rechaza tipos inválidos', async () => {
+    const db = client({ email: ADMIN_EMAIL });
+    const rel = (type: string) => ({ from: 'a', to: 'b', type, status: 'draft', verified: false, deletedAt: null });
+    await setDoc(doc(db, 'lineage/a__institucion__b'), rel('institucion'));
+    await setDoc(doc(db, 'lineage/a__colega__b'), rel('colega'));
+    await expect(setDoc(doc(db, 'lineage/a__otro__b'), rel('pariente'))).rejects.toThrow();
+  });
+
   it('con email sin verificar no es admin', async () => {
     const db = client({ email: ADMIN_EMAIL, verified: false });
     await expect(setDoc(doc(db, 'events/nuevo'), ev())).rejects.toThrow();
