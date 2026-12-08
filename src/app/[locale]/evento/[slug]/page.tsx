@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import { AdminEventTools } from '@/components/admin/AdminEventTools';
+import { DraftPreview } from '@/components/admin/DraftPreview';
 import { EventDetail } from '@/components/event/EventDetail';
 import { EventNav } from '@/components/event/EventNav';
 import { Link } from '@/i18n/navigation';
@@ -14,7 +15,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<'/[locale]/evento/[slug]'>): Promise<Metadata> {
   const { slug } = await params;
   const data = await getEventBySlug(slug);
-  if (!data) return { title: 'Tarjeta no encontrada' };
+  if (!data) return { title: 'Tarjeta no encontrada', robots: { index: false } };
   const { event } = data;
   const description = event.summary || `${event.dateLabel} · Historia de la Danza Jazz`;
   return {
@@ -28,7 +29,29 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/evento/[
 async function EventPageContent({ params }: { params: PageProps<'/[locale]/evento/[slug]'>['params'] }) {
   const { slug } = await params;
   const data = await getEventBySlug(slug);
-  if (!data) notFound();
+  if (!data) {
+    // No publicada o inexistente. Un admin ve la vista previa del borrador.
+    return (
+      <div className="pinned px-5 pb-8 pt-10 sm:px-10">
+        <DraftPreview
+          slug={slug}
+          titleId="evento-titulo"
+          fallback={
+            <>
+              <h1 id="evento-titulo" className="marker text-3xl sm:text-4xl">
+                Esta tarjeta no está en el tablero
+              </h1>
+              <p className="mt-6">
+                <Link href="/tablero" className="font-bold underline underline-offset-4">
+                  ← Ir al tablero
+                </Link>
+              </p>
+            </>
+          }
+        />
+      </div>
+    );
+  }
   return (
     <>
       <p className="mb-6">
@@ -37,6 +60,7 @@ async function EventPageContent({ params }: { params: PageProps<'/[locale]/event
         </Link>
       </p>
       <div className="pinned px-5 pb-8 pt-10 sm:px-10" style={{ '--tilt': '-0.4deg' } as React.CSSProperties}>
+        <AdminEventTools slug={slug} />
         <EventDetail data={data} titleId="evento-titulo" />
       </div>
       <div className="mt-8">

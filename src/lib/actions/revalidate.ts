@@ -1,6 +1,6 @@
 'use server';
 
-import { updateTag } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import { verifyAdminToken } from '@/lib/firebase/admin';
 import { CONTENT_TAG } from '@/lib/content/tags';
 
@@ -12,5 +12,8 @@ export async function revalidateContent(idToken: string): Promise<{ ok: boolean 
   const email = await verifyAdminToken(idToken);
   if (!email) return { ok: false };
   updateTag(CONTENT_TAG);
+  // Las páginas ya generadas (p. ej. /evento/[slug]) también guardan su HTML: se invalidan todas
+  // para que la próxima visita no reciba la versión anterior.
+  revalidatePath('/[locale]', 'layout');
   return { ok: true };
 }

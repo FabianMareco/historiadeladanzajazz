@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { Suspense, useEffect, useRef, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
+import { AddButton } from '@/components/admin/AddButton';
 
 /** Modal sobre el tablero con <dialog> nativo: atrapa el foco y cierra con Esc. */
 export function EventModal({ children, titleId }: { children: ReactNode; titleId: string }) {
@@ -44,6 +45,10 @@ export function EventModal({ children, titleId }: { children: ReactNode; titleId
         </button>
         {children}
       </div>
+      {/* El diálogo modal deja inactivo lo de afuera: el "+ Agregar" del admin se repite acá */}
+      <Suspense fallback={null}>
+        <AddButton />
+      </Suspense>
     </dialog>
   );
 }

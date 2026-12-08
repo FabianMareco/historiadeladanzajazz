@@ -29,6 +29,7 @@ export default async function TableroPage({ params }: PageProps<'/[locale]/table
     isDance: e.isDance,
     verified: e.verified,
     status: e.status,
+    order: e.order,
   }));
 
   return (

@@ -2,12 +2,17 @@
 
 import { useTranslations } from 'next-intl';
 import { useAuth } from '@/lib/auth/AuthProvider';
+import { AdminsPanel } from './panels/AdminsPanel';
+import { BackupPanel } from './panels/BackupPanel';
+import { ContentPanel } from './panels/ContentPanel';
+import { TrashPanel } from './panels/TrashPanel';
 
 export function AdminPanel() {
   const t = useTranslations('Admin');
   const { enabled, loading, user, isAdmin, error, signIn, signOut } = useAuth();
 
   return (
+    <>
     <div className="pinned mt-10 space-y-4 p-6" style={{ '--tilt': '-0.6deg' } as React.CSSProperties}>
       {!enabled ? (
         <p>{t('notConfigured')}</p>
@@ -38,5 +43,14 @@ export function AdminPanel() {
         </p>
       )}
     </div>
+    {isAdmin && (
+      <div className="mt-12 space-y-14">
+        <ContentPanel />
+        <TrashPanel />
+        <BackupPanel />
+        <AdminsPanel />
+      </div>
+    )}
+    </>
   );
 }

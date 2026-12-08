@@ -176,8 +176,8 @@ export const sourceSchema = editableSchema.extend({
 export type Source = z.infer<typeof sourceSchema>;
 
 export const noteSchema = z.object({
-  eventId: z.string().optional(),
-  personId: z.string().optional(),
+  eventId: z.string().nullable().optional(),
+  personId: z.string().nullable().optional(),
   body: z.string().min(1),
   visibility: z.enum(['public', 'private']).default('private'),
   createdAt: isoDate.optional(),

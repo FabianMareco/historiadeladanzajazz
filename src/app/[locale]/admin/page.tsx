@@ -9,7 +9,7 @@ export default async function AdminPage({ params }: PageProps<'/[locale]/admin'>
   setRequestLocale(locale);
   const t = await getTranslations('Admin');
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12">
+    <div className="mx-auto max-w-4xl px-4 py-12">
       <h1 className="marker text-5xl">{t('title')}</h1>
       <AdminPanel />
     </div>

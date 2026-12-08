@@ -1,9 +1,17 @@
 'use client';
 
-import { GoogleAuthProvider, onIdTokenChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
+import {
+  GoogleAuthProvider,
+  onIdTokenChanged,
+  signInWithCredential,
+  signInWithPopup,
+  signOut,
+  type User,
+} from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { getFirebase } from '@/lib/firebase/client';
+import { isFirebaseConfigured, useEmulators } from '@/lib/firebase/config';
 
 type AuthState = {
   /** Firebase disponible (configurado o emulado). */
@@ -21,11 +29,23 @@ type AuthState = {
 const AuthContext = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const fb = typeof window === 'undefined' ? null : getFirebase();
+  // Mismo valor en servidor y cliente (evita diferencias de hidratación); Firebase se inicia en efectos.
+  const [fb] = useState(() => (typeof window === 'undefined' ? null : getFirebase()));
   const [user, setUser] = useState<User | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [loading, setLoading] = useState(Boolean(fb));
+  const [loading, setLoading] = useState(isFirebaseConfigured);
   const [error, setError] = useState<string | null>(null);
+
+  // Sólo con emuladores: ingreso de prueba sin el popup de Google (tests automáticos y desarrollo local).
+  useEffect(() => {
+    if (!fb || !useEmulators) return;
+    const w = window as unknown as { __emulatorSignIn?: (email: string) => Promise<unknown> };
+    w.__emulatorSignIn = (email: string) =>
+      signInWithCredential(fb.auth, GoogleAuthProvider.credential(JSON.stringify({ sub: email, email, email_verified: true })));
+    return () => {
+      delete w.__emulatorSignIn;
+    };
+  }, [fb]);
 
   useEffect(() => {
     if (!fb) return;
@@ -71,7 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<AuthState>(
     () => ({
-      enabled: Boolean(fb),
+      enabled: isFirebaseConfigured,
       loading,
       user,
       isAdmin,
@@ -80,7 +100,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signOut: doSignOut,
       getIdToken,
     }),
-    [fb, loading, user, isAdmin, error, doSignIn, doSignOut, getIdToken],
+    [loading, user, isAdmin, error, doSignIn, doSignOut, getIdToken],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

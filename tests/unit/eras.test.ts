@@ -64,3 +64,19 @@ describe('schema', () => {
     expect(lineageId({ from: 'jack-cole', to: 'denishawn', type: 'alumno_de' })).toBe('jack-cole__alumno_de__denishawn');
   });
 });
+
+import { compareEvents, defaultOrder, orderBetween } from '@/lib/order';
+
+describe('orden del tablero', () => {
+  it('por defecto es cronológico dentro de la fila', () => {
+    const a = { era: '1920' as const, order: defaultOrder(1921), title: 'B' };
+    const b = { era: '1920' as const, order: defaultOrder(1928), title: 'A' };
+    const c = { era: '1910' as const, order: defaultOrder(1915), title: 'C' };
+    expect([b, a, c].sort(compareEvents).map((x) => x.title)).toEqual(['C', 'B', 'A']);
+  });
+  it('soltar entre dos vecinas queda en el medio', () => {
+    expect(orderBetween(1000, 2000)).toBe(1500);
+    expect(orderBetween(undefined, 2000)).toBe(1000);
+    expect(orderBetween(1000, undefined)).toBe(2000);
+  });
+});

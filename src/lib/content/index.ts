@@ -4,7 +4,6 @@ import { cacheLife, cacheTag } from 'next/cache';
 import { seedEvents, seedNotes, seedPeople, seedPlaces, seedSources } from '@/content/seed';
 import { adminDb } from '@/lib/firebase/admin';
 import {
-  ERAS,
   eventSchema,
   noteSchema,
   personSchema,
@@ -17,6 +16,8 @@ import {
   type Source,
 } from '@/lib/schema';
 import type { z } from 'zod';
+import { compareEvents } from '@/lib/order';
+import { plain } from '@/lib/plain';
 import { CONTENT_TAG } from './tags';
 
 export type PublicNote = Note & { id: string };
@@ -32,19 +33,6 @@ export type PublicContent = {
 };
 
 const isLive = (x: { status?: string; deletedAt?: string | null }) => x.status === 'published' && !x.deletedAt;
-
-/** Firestore → objetos planos (Timestamps a ISO), aptos para pasar a componentes cliente. */
-function plain(value: unknown): unknown {
-  if (value == null) return value;
-  if (typeof value === 'object' && 'toDate' in value && typeof (value as { toDate: unknown }).toDate === 'function') {
-    return (value as { toDate: () => Date }).toDate().toISOString();
-  }
-  if (Array.isArray(value)) return value.map(plain);
-  if (typeof value === 'object') {
-    return Object.fromEntries(Object.entries(value as Record<string, unknown>).map(([k, v]) => [k, plain(v)]));
-  }
-  return value;
-}
 
 async function readCollection<S extends z.ZodType>(
   name: string,
@@ -64,17 +52,7 @@ async function readCollection<S extends z.ZodType>(
   return out;
 }
 
-const eraIndex = (era: DanceEvent['era']) => (era == null ? ERAS.length : ERAS.indexOf(era));
-
-/** Orden del tablero: fila → año (sin año al final) → orden manual. */
-export function compareEvents(a: DanceEvent, b: DanceEvent): number {
-  return (
-    eraIndex(a.era) - eraIndex(b.era) ||
-    (a.year ?? 9999) - (b.year ?? 9999) ||
-    a.order - b.order ||
-    a.title.localeCompare(b.title, 'es')
-  );
-}
+export { compareEvents } from '@/lib/order';
 
 /** Todo el contenido público (publicado y fuera de la papelera), cacheado. */
 export async function getPublicContent(): Promise<PublicContent> {
@@ -112,8 +90,8 @@ export async function getEventBySlug(slug: string) {
   const event = content.events[index];
   return {
     event,
-    prev: content.events[index - 1]?.slug ?? null,
-    next: content.events[index + 1]?.slug ?? null,
+    prev: (content.events[index - 1]?.slug ?? null) as string | null,
+    next: (content.events[index + 1]?.slug ?? null) as string | null,
     sources: event.sourceIds.map((id) => content.sources.find((s) => s.slug === id)).filter((s): s is Source => !!s),
     people: event.personIds.map((id) => content.people.find((p) => p.slug === id)).filter((p): p is Person => !!p),
     place: event.placeId ? (content.places.find((p) => p.slug === event.placeId) ?? null) : null,

@@ -13,7 +13,7 @@ Investigación y contenido: **Fabián Mareco**.
 |---|---|---|
 | 1 | Setup, Firebase, Auth, reglas de seguridad | ✔ |
 | 2 | Tablero con datos semilla, filtros, buscador, modal | ✔ |
-| 3 | Administración ("+ Agregar", edición, Storage) | pendiente |
+| 3 | Administración ("+ Agregar", edición, Storage, papelera, backup) | ✔ |
 | 4 | Linaje | pendiente |
 | 5 | Mapa del viaje | pendiente |
 | 6 | Raíces y Estilos | pendiente |
@@ -88,6 +88,23 @@ Está en `src/content/seed/` (tarjetas, personas, lugares, fuentes y notas priva
 - `npm run seed -- --force` sobreescribe los campos sembrados (pide confirmación; `--yes` la saltea).
 - Lo marcado ⚠ entra con `verified: false`; las fechas desconocidas quedan vacías y van a la fila «Sin fecha».
 - Las personas «a completar» entran como **borrador**: no se ven en el sitio público hasta publicarlas.
+
+## Cómo se edita (admin)
+
+1. Entrá a `/admin` y tocá **Entrar con Google**. Sólo pueden editar los mails que están en la colección `admins` (se agregan con `npm run admins:add` o desde el mismo panel, sección **Editores**).
+2. Con la sesión abierta, el sitio entero pasa a modo edición:
+   - Botón flotante **+ Agregar**: tarjeta, foto, video, material, nota, fuente, persona o relación. Si estás dentro de una tarjeta, lo que agregás queda asociado a ella.
+   - Lápiz ✎ en cada tarjeta del tablero y botones **Editar / + Foto / + Video / + Material / + Nota** dentro de cada tarjeta abierta.
+   - En el tablero aparece la manija ⠿ para **arrastrar y reordenar** dentro de la fila (también con teclado: Espacio, flechas, Espacio). El orden se guarda solo.
+   - Los borradores se ven rayados y con la etiqueta *Borrador*; las marcas ✔ Verificado / ⚠ A verificar sólo las ve el admin. Hay filtros "Sólo borradores" y "Sólo ⚠".
+3. Las fotos piden **pie, crédito y texto alternativo** (obligatorios). Se achican a WebP de 2000 px antes de subir. Videos: link de YouTube/Vimeo/Drive o archivo de hasta 50 MB.
+4. Las notas pueden ser **públicas** o **privadas** (las privadas sólo las ve el admin).
+5. **Papelera**: borrar manda a la papelera (en `/admin`), desde donde se restaura o se borra definitivamente (esto último borra también los archivos subidos).
+6. **Backup**: en `/admin` → *Exportar JSON* descarga todo el contenido; *Importar JSON* lo valida y lo vuelve a cargar (no borra lo que no venga en el archivo).
+
+Cada cambio se ve enseguida en el sitio público (las páginas cacheadas se invalidan al guardar).
+
+> Con los emuladores (`npm run dev:emulators`), el popup de Google es simulado: elegí "Add new account" y usá un mail que hayas agregado con `npx tsx scripts/add-admins.mts --emulator tu@mail.com`.
 
 ## Variables de entorno
 

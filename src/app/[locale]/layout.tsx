@@ -5,6 +5,7 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
 import { AuthProvider } from '@/lib/auth/AuthProvider';
+import { AdminRoot } from '@/components/admin/AdminRoot';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import '../globals.css';
@@ -57,12 +58,14 @@ export default async function LocaleLayout({ children, modal, params }: LayoutPr
       <body className="flex min-h-dvh flex-col">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <AuthProvider>
-            <SiteHeader />
-            <main id="contenido" className="flex-1">
-              {children}
-            </main>
-            {modal}
-            <SiteFooter />
+            <AdminRoot>
+              <SiteHeader />
+              <main id="contenido" className="flex-1">
+                {children}
+              </main>
+              {modal}
+              <SiteFooter />
+            </AdminRoot>
           </AuthProvider>
         </NextIntlClientProvider>
       </body>

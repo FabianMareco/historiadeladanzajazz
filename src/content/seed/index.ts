@@ -1,4 +1,5 @@
 import { eraFromYear, subEraFromYear } from '@/lib/eras';
+import { defaultOrder } from '@/lib/order';
 import {
   eventSchema,
   noteSchema,
@@ -30,7 +31,7 @@ export const seedEvents: DanceEvent[] = rawEvents.map((e, i) =>
     ...withDefaults(e),
     era: e.era !== undefined ? e.era : eraFromYear(e.year),
     subEra: subEraFromYear(e.year),
-    order: (i + 1) * 1000,
+    order: defaultOrder(e.year, i),
   }),
 );
 

@@ -4,14 +4,18 @@ import { useEffect, useMemo, useState } from 'react';
 import { CATEGORY_META } from '@/lib/categories';
 import { ERA_LABELS, SUB_ERA_LABELS } from '@/lib/eras';
 import { CATEGORIES, ERAS, SUB_ERAS, type Category, type Era } from '@/lib/schema';
+import { useLive, useAdminData } from '@/lib/admin/AdminData';
+import { useAuth } from '@/lib/auth/AuthProvider';
 import { matchesQuery } from '@/lib/search';
-import { BoardCard, type CardEvent } from './BoardCard';
+import type { CardEvent } from './BoardCard';
+import { CardRow } from './CardRow';
 
 export type BoardEvent = CardEvent & {
   era: Era | null;
   subEra?: (typeof SUB_ERAS)[number] | null;
   body: string;
   tags: string[];
+  order: number;
 };
 
 type View = 'detallada' | 'compacta';
@@ -30,7 +34,15 @@ function readUrlState() {
   };
 }
 
-export function Board({ events }: { events: BoardEvent[] }) {
+export function Board({ events: publicEvents }: { events: BoardEvent[] }) {
+  const { isAdmin } = useAuth();
+  const { ready } = useAdminData();
+  const liveEvents = useLive('events');
+  // Admin: contenido en vivo, con borradores. Público: lo publicado (renderizado en el servidor).
+  const admin = isAdmin && ready;
+  const events: BoardEvent[] = admin ? liveEvents : publicEvents;
+  const [onlyDrafts, setOnlyDrafts] = useState(false);
+  const [onlyUnverified, setOnlyUnverified] = useState(false);
   const [query, setQuery] = useState('');
   const [categories, setCategories] = useState<Category[]>([]);
   const [onlyDance, setOnlyDance] = useState(false);
@@ -64,6 +76,8 @@ export function Board({ events }: { events: BoardEvent[] }) {
   const visible = useMemo(
     () =>
       events.filter((e) => {
+        if (admin && onlyDrafts && e.status !== 'draft') return false;
+        if (admin && onlyUnverified && e.verified) return false;
         if (onlyDance && !e.isDance) return false;
         if (categories.length && ![e.category, ...e.extraCategories].some((c) => categories.includes(c))) return false;
         return matchesQuery(
@@ -71,7 +85,7 @@ export function Board({ events }: { events: BoardEvent[] }) {
           query,
         );
       }),
-    [events, onlyDance, categories, query],
+    [events, onlyDance, categories, query, admin, onlyDrafts, onlyUnverified],
   );
 
   // Orden visible → sessionStorage (el modal lo usa para "anterior / siguiente")
@@ -90,7 +104,9 @@ export function Board({ events }: { events: BoardEvent[] }) {
   }, [visible]);
 
   const compact = view === 'compacta';
-  const filtering = Boolean(query || categories.length || onlyDance);
+  const filtering = Boolean(query || categories.length || onlyDance || (admin && (onlyDrafts || onlyUnverified)));
+  // Arrastrar para reordenar: sólo admin, sin filtros (el orden se ve completo)
+  const sortable = admin && !filtering;
 
   const toggleCategory = (c: Category) =>
     setCategories((cs) => (cs.includes(c) ? cs.filter((x) => x !== c) : [...cs, c]));
@@ -99,6 +115,8 @@ export function Board({ events }: { events: BoardEvent[] }) {
     setQuery('');
     setCategories([]);
     setOnlyDance(false);
+    setOnlyDrafts(false);
+    setOnlyUnverified(false);
   };
 
   return (
@@ -160,6 +178,20 @@ export function Board({ events }: { events: BoardEvent[] }) {
               );
             })}
           </div>
+          {admin && (
+            <div role="group" aria-label="Filtros de administración" className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded border-2 border-dashed border-ink/50 px-3 py-1.5 text-sm">
+              <span className="font-bold">Admin:</span>
+              <label className="flex items-center gap-1.5">
+                <input type="checkbox" checked={onlyDrafts} onChange={(e) => setOnlyDrafts(e.target.checked)} className="h-4 w-4 accent-ink" />
+                Sólo borradores
+              </label>
+              <label className="flex items-center gap-1.5">
+                <input type="checkbox" checked={onlyUnverified} onChange={(e) => setOnlyUnverified(e.target.checked)} className="h-4 w-4 accent-ink" />
+                Sólo ⚠ a verificar
+              </label>
+              <span className="text-kraft-900">{sortable ? 'Arrastrá ⠿ para reordenar dentro de una fila.' : 'Quitá los filtros para reordenar.'}</span>
+            </div>
+          )}
           <p aria-live="polite" className="text-sm">
             {visible.length} {visible.length === 1 ? 'tarjeta' : 'tarjetas'}
             {filtering && (
@@ -200,11 +232,11 @@ export function Board({ events }: { events: BoardEvent[] }) {
                           <h3 className="mb-3 text-sm font-bold uppercase tracking-widest text-kraft-900">
                             {SUB_ERA_LABELS[sub]}
                           </h3>
-                          <CardRow events={subEvents} compact={compact} />
+                          <CardRow events={subEvents} compact={compact} admin={admin} sortable={sortable} />
                         </div>
                       );
                     })
-                  : <CardRow events={rowEvents} compact={compact} />}
+                  : <CardRow events={rowEvents} compact={compact} admin={admin} sortable={sortable} />}
               </div>
             </div>
             <div className="slat" aria-hidden="true" />
@@ -215,18 +247,3 @@ export function Board({ events }: { events: BoardEvent[] }) {
   );
 }
 
-function CardRow({ events, compact }: { events: BoardEvent[]; compact: boolean }) {
-  return (
-    <ul
-      className={`flex gap-x-5 gap-y-6 px-1 pt-3 ${
-        compact ? 'flex-wrap gap-x-3 gap-y-4' : 'snap-x snap-mandatory overflow-x-auto pb-4 md:flex-wrap md:overflow-visible'
-      }`}
-    >
-      {events.map((e) => (
-        <li key={e.slug} className="shrink-0">
-          <BoardCard event={e} compact={compact} />
-        </li>
-      ))}
-    </ul>
-  );
-}
