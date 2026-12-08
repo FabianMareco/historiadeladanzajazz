@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
+import { DesktopNav, NavList } from './DesktopNav';
 import { MobileNav } from './MobileNav';
 
 export const NAV_ITEMS = [
@@ -26,29 +27,16 @@ export async function SiteHeader() {
         {t('skip')}
       </a>
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2">
-        <Link href="/" className="marker text-lg leading-none sm:text-xl">
+        <Link href="/" className="marker text-base leading-none whitespace-nowrap sm:text-xl">
           {site('title')}
         </Link>
         <nav aria-label="Principal" className="hidden md:block">
-          <ul className="flex items-center gap-1">
-            {items.map((i) => (
-              <li key={i.href}>
-                <Link
-                  href={i.href}
-                  className="rounded px-3 py-2 text-[15px] font-bold hover:bg-kraft-100 aria-[current=page]:underline"
-                >
-                  {i.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <Suspense fallback={<NavList items={items} />}>
+            <DesktopNav items={items} />
+          </Suspense>
         </nav>
         {/* usePathname es dato de la URL: se resuelve en el cliente */}
-        <Suspense
-          fallback={
-            <span className="marker rounded border-2 border-ink px-3 py-1 text-sm md:hidden">{t('menu')}</span>
-          }
-        >
+        <Suspense fallback={<span className="marker rounded border-2 border-ink px-3 py-1 text-sm md:hidden">{t('menu')}</span>}>
           <MobileNav items={items} label={t('menu')} />
         </Suspense>
       </div>

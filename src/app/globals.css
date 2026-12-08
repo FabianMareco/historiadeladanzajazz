@@ -361,3 +361,88 @@
     filter: blur(2px);
   }
 }
+
+/* ─────────────────────────────────────────────
+   Inicio: collage y accesos
+   ───────────────────────────────────────────── */
+.hero-thread {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  animation: thread-draw 1.6s var(--ease-in-out) 1.15s forwards;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.25));
+}
+@keyframes thread-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-thread {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+.way-card {
+  transition:
+    transform 220ms var(--ease-out),
+    box-shadow 220ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .way-card:hover {
+    transform: rotate(0deg) translateY(-3px);
+    box-shadow: var(--shadow-lifted);
+  }
+}
+.way-card:active {
+  transform: rotate(0deg) scale(0.98);
+}
+
+/* Navegación: subrayado que se dibuja al pasar; resaltador en la sección actual */
+.nav-link {
+  display: inline-block;
+  border-radius: 4px;
+}
+.nav-link > span {
+  background: linear-gradient(var(--color-ink), var(--color-ink)) 0 100% / 0 2px no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 220ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:hover > span {
+    background-size: 100% 2px;
+  }
+}
+.nav-link[aria-current="page"] > span {
+  background: linear-gradient(100deg, transparent 0.2em, var(--color-highlight-pink) 0.25em, var(--color-highlight-pink) calc(100% - 0.25em), transparent calc(100% - 0.2em)) 0 65% / 100% 70% no-repeat;
+  padding: 0 0.25em;
+}
+
+/* Tarjetas del tablero: se enderezan y suben 2px al pasar (nunca al hacer scroll en touch) */
+.board-card {
+  transition:
+    transform 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .board-card:hover {
+    transform: rotate(0deg) translateY(-2px);
+    box-shadow: var(--shadow-lifted);
+  }
+}
+.board-card:focus-visible {
+  transform: rotate(0deg);
+}
+.board-card:active {
+  transform: rotate(0deg) scale(0.985);
+}
+
+/* Fila de chips con scroll: se desvanece en el borde para indicar que hay más */
+.chip-scroll {
+  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+}
+@media (min-width: 1280px) {
+  .chip-scroll {
+    mask-image: none;
+  }
+}

@@ -18,7 +18,6 @@
     "menu": "Menú"
   },
   "Home": {
-    "kicker": "Un tablero de investigación vivo",
     "intro": "De los pueblos de África Occidental y Central arrancados de sus tierras a las aulas de Buenos Aires: el linaje de la danza jazz sigue vivo.",
     "ways": "Cuatro formas de recorrer la historia",
     "boardTitle": "Tablero",
@@ -29,7 +28,10 @@
     "lineageText": "El árbol de maestras y maestros.",
     "rootsTitle": "Raíces",
     "rootsText": "La tesis: el caldo de cultivo del jazz.",
-    "soon": "En construcción"
+    "soon": "En construcción",
+    "cta": "Entrar al tablero",
+    "ctaLineage": "Ver el linaje",
+    "enter": "Entrar"
   },
   "Admin": {
     "title": "Administración",

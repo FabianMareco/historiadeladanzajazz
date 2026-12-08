@@ -19,7 +19,7 @@ export function BoardCard({ event, compact, admin = false }: { event: CardEvent;
       href={`/evento/${event.slug}`}
       scroll={false}
       style={style}
-      className={`pinned group block shrink-0 ${admin && event.status === 'draft' ? 'opacity-75 [background-image:repeating-linear-gradient(135deg,transparent_0_10px,rgb(0_0_0/0.035)_10px_20px)]' : ''} snap-start transition-transform duration-150 hover:z-10 hover:-translate-y-0.5 hover:rotate-0 focus-visible:z-10 focus-visible:rotate-0 ${
+      className={`pinned group block shrink-0 ${admin && event.status === 'draft' ? 'opacity-75 [background-image:repeating-linear-gradient(135deg,transparent_0_10px,rgb(0_0_0/0.035)_10px_20px)]' : ''} board-card snap-start hover:z-10 focus-visible:z-10 ${
         compact ? 'w-40 px-2.5 pb-2 pt-3 text-sm' : 'w-64 px-4 pb-4 pt-5 sm:w-72'
       }`}
     >

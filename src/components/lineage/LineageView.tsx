@@ -1,31 +1,21 @@
-"use client";
+'use client';
 
-import dynamic from "next/dynamic";
-import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useEditor } from "@/components/admin/EditorHost";
-import { Link } from "@/i18n/navigation";
-import { useAdminData, useLive } from "@/lib/admin/AdminData";
-import { useAuth } from "@/lib/auth/AuthProvider";
-import {
-  ancestry,
-  layoutLineage,
-  lifeDates,
-  LINEAGE_META,
-  validEdges,
-  type GraphEdge,
-  type GraphPerson,
-} from "@/lib/lineage";
-import type { CameraTarget, Trace } from "./LineageGraph";
-import { PersonSheet, type SheetEvent, type SheetNote } from "./PersonSheet";
+import dynamic from 'next/dynamic';
+import { useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEditor } from '@/components/admin/EditorHost';
+import { Link } from '@/i18n/navigation';
+import { useAdminData, useLive } from '@/lib/admin/AdminData';
+import { useAuth } from '@/lib/auth/AuthProvider';
+import { ancestry, layoutLineage, lifeDates, LINEAGE_META, validEdges, type GraphEdge, type GraphPerson } from '@/lib/lineage';
+import type { CameraTarget, Trace } from './LineageGraph';
+import { PersonSheet, type SheetEvent, type SheetNote } from './PersonSheet';
 
-const LineageGraph = dynamic(() => import("./LineageGraph"), {
+const LineageGraph = dynamic(() => import('./LineageGraph'), {
   ssr: false,
   loading: () => (
     <div className="grid h-full place-items-center">
-      <p className="marker animate-pulse text-xl text-kraft-700">
-        Armando el árbol…
-      </p>
+      <p className="marker animate-pulse text-xl text-kraft-700">Armando el árbol…</p>
     </div>
   ),
 });
@@ -43,25 +33,23 @@ type Props = {
 };
 
 const STEP_MS = 1900;
-const prefersReduced = () =>
-  typeof window !== "undefined" &&
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const prefersReduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function setParam(key: string, value: string | null) {
   const url = new URL(window.location.href);
   if (value) url.searchParams.set(key, value);
   else url.searchParams.delete(key);
-  window.history.replaceState(window.history.state, "", url);
+  window.history.replaceState(window.history.state, '', url);
 }
 
 export function LineageView(props: Props) {
   const { isAdmin } = useAuth();
   const { ready } = useAdminData();
   const admin = isAdmin && ready;
-  const livePeople = useLive("people");
-  const liveEdges = useLive("lineage");
-  const liveEvents = useLive("events");
-  const liveNotes = useLive("notes");
+  const livePeople = useLive('people');
+  const liveEdges = useLive('lineage');
+  const liveEvents = useLive('events');
+  const liveNotes = useLive('notes');
 
   // El admin ve todo (también borradores); el público, lo publicado que llega del servidor.
   const people = useMemo<GraphPerson[]>(
@@ -79,11 +67,7 @@ export function LineageView(props: Props) {
     [admin, livePeople, props.people],
   );
   const edges = useMemo<GraphEdge[]>(
-    () =>
-      validEdges(
-        people,
-        admin ? liveEdges.filter((e) => !e.deletedAt) : props.edges,
-      ),
+    () => validEdges(people, admin ? liveEdges.filter((e) => !e.deletedAt) : props.edges),
     [admin, liveEdges, props.edges, people],
   );
   const events = useMemo<LineageEvent[]>(
@@ -111,40 +95,27 @@ export function LineageView(props: Props) {
               id: n.id,
               body: n.body,
               personId: n.personId!,
-              private: n.visibility === "private",
+              private: n.visibility === 'private',
             }))
         : props.notes,
     [admin, liveNotes, props.notes],
   );
 
-  const names = useMemo(
-    () => new Map(people.map((p) => [p.slug, p.name])),
-    [people],
-  );
+  const names = useMemo(() => new Map(people.map((p) => [p.slug, p.name])), [people]);
   // Estado propio (la URL se actualiza para poder compartir el link, ej. ?persona=jack-cole).
   const search = useSearchParams();
-  const [selected, setSelected] = useState<string | null>(() =>
-    search.get("persona"),
-  );
-  const [view, setView] = useState<"arbol" | "lista">(() =>
-    search.get("vista") === "lista" ? "lista" : "arbol",
-  );
-  const selectedPerson = selected
-    ? people.find((p) => p.slug === selected)
-    : undefined;
+  const [selected, setSelected] = useState<string | null>(() => search.get('persona'));
+  const [view, setView] = useState<'arbol' | 'lista'>(() => (search.get('vista') === 'lista' ? 'lista' : 'arbol'));
+  const selectedPerson = selected ? people.find((p) => p.slug === selected) : undefined;
 
   const [camera, setCamera] = useState<CameraTarget>(null);
   const cameraKey = useRef(0);
-  const look = useCallback(
-    (ids: string[] | "all", maxZoom?: number) =>
-      setCamera({ ids, key: ++cameraKey.current, maxZoom }),
-    [],
-  );
+  const look = useCallback((ids: string[] | 'all', maxZoom?: number) => setCamera({ ids, key: ++cameraKey.current, maxZoom }), []);
 
   const select = useCallback(
     (slug: string | null, opts?: { focus?: boolean }) => {
       setSelected(slug);
-      setParam("persona", slug);
+      setParam('persona', slug);
       if (slug && opts?.focus) look([slug], 1.1);
     },
     [look],
@@ -153,9 +124,7 @@ export function LineageView(props: Props) {
   // ── Ver mi linaje ──────────────────────────────
   const connected = useMemo(() => {
     const ids = new Set(edges.flatMap((e) => [e.from, e.to]));
-    return people
-      .filter((p) => ids.has(p.slug) && p.kind === "persona")
-      .sort((a, b) => a.name.localeCompare(b.name, "es"));
+    return people.filter((p) => ids.has(p.slug) && p.kind === 'persona').sort((a, b) => a.name.localeCompare(b.name, 'es'));
   }, [people, edges]);
   const [start, setStart] = useState(props.defaultStart);
   const [walk, setWalk] = useState<{
@@ -182,7 +151,7 @@ export function LineageView(props: Props) {
   const stop = () => setWalk((w) => (w ? { ...w, playing: false } : w));
   const reset = () => {
     setWalk(null);
-    look("all");
+    look('all');
   };
 
   useEffect(() => {
@@ -213,28 +182,21 @@ export function LineageView(props: Props) {
     };
   }, [walk]);
   const done = walk && !walk.playing && walk.index === walk.steps.length - 1;
-  const caption = walk
-    ? done
-      ? null
-      : walk.steps[walk.index].sentences
-    : null;
+  const caption = walk ? (done ? null : walk.steps[walk.index].sentences) : null;
 
-  const initialIds = useMemo(
-    () => people.filter((p) => p.branch === "principal").map((p) => p.slug),
-    [people],
-  );
+  const initialIds = useMemo(() => people.filter((p) => p.branch === 'principal').map((p) => p.slug), [people]);
 
   // Cerrar la ficha con Escape
   useEffect(() => {
     if (!selectedPerson) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && select(null);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && select(null);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, [selectedPerson, select]);
 
   const sheetHeading = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (selectedPerson) sheetHeading.current?.querySelector("h2")?.focus();
+    if (selectedPerson) sheetHeading.current?.querySelector('h2')?.focus();
   }, [selectedPerson]);
 
   return (
@@ -243,28 +205,23 @@ export function LineageView(props: Props) {
         <div className="max-w-[62ch]">
           <h1 className="marker text-5xl sm:text-6xl">Linaje</h1>
           <p className="mt-3 text-lg leading-relaxed">
-            De maestras y maestros a alumnas y alumnos: el hilo rojo une
-            Denishawn con las aulas de Buenos Aires. Tocá una tarjeta para ver
+            De maestras y maestros a alumnas y alumnos: el hilo rojo une Denishawn con las aulas de Buenos Aires. Tocá una tarjeta para ver
             su ficha.
           </p>
         </div>
-        <div
-          role="group"
-          aria-label="Forma de ver el linaje"
-          className="flex overflow-hidden rounded border-2 border-ink"
-        >
-          {(["arbol", "lista"] as const).map((v) => (
+        <div role="group" aria-label="Forma de ver el linaje" className="flex overflow-hidden rounded border-2 border-ink">
+          {(['arbol', 'lista'] as const).map((v) => (
             <button
               key={v}
               type="button"
               aria-pressed={view === v}
               onClick={() => {
                 setView(v);
-                setParam("vista", v === "lista" ? "lista" : null);
+                setParam('vista', v === 'lista' ? 'lista' : null);
               }}
               className="px-4 py-2 font-bold transition-colors duration-150 aria-pressed:bg-ink aria-pressed:text-paper hover:bg-kraft-100 aria-pressed:hover:bg-ink"
             >
-              {v === "arbol" ? "Árbol" : "Lista"}
+              {v === 'arbol' ? 'Árbol' : 'Lista'}
             </button>
           ))}
         </div>
@@ -272,15 +229,12 @@ export function LineageView(props: Props) {
 
       <Legend />
 
-      {view === "arbol" ? (
+      {view === 'arbol' ? (
         <div className="relative mx-auto mt-4 max-w-[1600px] px-2 sm:px-4">
           {/* Ver mi linaje */}
           <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 px-2">
             <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-              <label
-                htmlFor="linaje-desde"
-                className="basis-full font-bold whitespace-nowrap sm:basis-auto"
-              >
+              <label htmlFor="linaje-desde" className="basis-full font-bold whitespace-nowrap sm:basis-auto">
                 Ver el linaje de
               </label>
               <select
@@ -304,23 +258,16 @@ export function LineageView(props: Props) {
                 </button>
               ) : (
                 <button type="button" onClick={play} className="btn-ink">
-                  {walk ? "De nuevo" : "Ver mi linaje"}
+                  {walk ? 'De nuevo' : 'Ver mi linaje'}
                 </button>
               )}
               {walk && !walk.playing && (
-                <button
-                  type="button"
-                  onClick={reset}
-                  className="px-2 font-bold underline underline-offset-4"
-                >
+                <button type="button" onClick={reset} className="px-2 font-bold underline underline-offset-4">
                   Ver todo
                 </button>
               )}
             </div>
-            <div
-              aria-live="polite"
-              className="min-w-0 flex-1 text-[17px] leading-snug"
-            >
+            <div aria-live="polite" className="min-w-0 flex-1 text-[17px] leading-snug">
               {caption?.map((s) => (
                 <p key={s} className="lineage-caption">
                   <span className="highlight">{s}</span>
@@ -328,9 +275,8 @@ export function LineageView(props: Props) {
               ))}
               {done && (
                 <p className="lineage-caption">
-                  <strong>{names.get(start)}</strong> llega hasta las raíces en{" "}
-                  {walk.steps.length - 1}{" "}
-                  {walk.steps.length - 1 === 1 ? "paso" : "pasos"}.
+                  <strong>{names.get(start)}</strong> llega hasta las raíces en {walk.steps.length - 1}{' '}
+                  {walk.steps.length - 1 === 1 ? 'paso' : 'pasos'}.
                 </p>
               )}
             </div>
@@ -400,15 +346,12 @@ function Sheet({
   onPerson: (slug: string) => void;
 }) {
   const editor = useEditor();
-  const btn =
-    "rounded border-2 border-ink bg-paper px-2.5 py-1 text-sm font-bold hover:bg-kraft-100";
+  const btn = 'rounded border-2 border-ink bg-paper px-2.5 py-1 text-sm font-bold hover:bg-kraft-100';
   return (
     <>
       <PersonSheet
         person={person}
-        edges={edges.filter(
-          (e) => e.from === person.slug || e.to === person.slug,
-        )}
+        edges={edges.filter((e) => e.from === person.slug || e.to === person.slug)}
         names={names}
         events={events.filter((e) => e.personIds.includes(person.slug))}
         notes={notes
@@ -429,45 +372,21 @@ function Sheet({
           </button>
         )}
         eventLink={(e) => (
-          <Link
-            href={`/evento/${e.slug}`}
-            className="font-bold underline decoration-2 underline-offset-4 hover:decoration-thread"
-          >
+          <Link href={`/evento/${e.slug}`} className="font-bold underline decoration-2 underline-offset-4 hover:decoration-thread">
             {e.title}
           </Link>
         )}
         tools={
           <>
             {admin && (
-              <div
-                className="flex flex-wrap gap-2"
-                aria-label="Herramientas de administración"
-              >
-                <button
-                  type="button"
-                  className={btn}
-                  onClick={() =>
-                    editor.open({ kind: "person", id: person.slug })
-                  }
-                >
+              <div className="flex flex-wrap gap-2" aria-label="Herramientas de administración">
+                <button type="button" className={btn} onClick={() => editor.open({ kind: 'person', id: person.slug })}>
                   ✎ Editar
                 </button>
-                <button
-                  type="button"
-                  className={btn}
-                  onClick={() =>
-                    editor.open({ kind: "relation", from: person.slug })
-                  }
-                >
+                <button type="button" className={btn} onClick={() => editor.open({ kind: 'relation', from: person.slug })}>
                   + Relación
                 </button>
-                <button
-                  type="button"
-                  className={btn}
-                  onClick={() =>
-                    editor.open({ kind: "note", personId: person.slug })
-                  }
-                >
+                <button type="button" className={btn} onClick={() => editor.open({ kind: 'note', personId: person.slug })}>
                   + Nota
                 </button>
               </div>
@@ -475,12 +394,9 @@ function Sheet({
           </>
         }
       />
-      {person.status !== "draft" && (
+      {person.status !== 'draft' && (
         <p className="mt-8 border-t border-kraft-500/40 pt-4">
-          <Link
-            href={`/persona/${person.slug}`}
-            className="font-bold underline underline-offset-4"
-          >
+          <Link href={`/persona/${person.slug}`} className="font-bold underline underline-offset-4">
             Abrir la ficha en una página
           </Link>
         </p>
@@ -491,25 +407,13 @@ function Sheet({
 
 /** Referencias de los hilos, dibujadas igual que en el árbol. */
 function Legend() {
-  const item = "flex items-center gap-2";
-  const line = (props: {
-    stroke: string;
-    width: number;
-    dash?: string;
-    double?: boolean;
-    arrow?: boolean;
-  }) => (
+  const item = 'flex items-center gap-2';
+  const line = (props: { stroke: string; width: number; dash?: string; double?: boolean; arrow?: boolean }) => (
     <svg aria-hidden viewBox="0 0 44 12" className="h-3 w-11 shrink-0">
-      {props.double && (
-        <path
-          d="M2 6 H42"
-          stroke={props.stroke}
-          strokeWidth={props.width + 4}
-        />
-      )}
+      {props.double && <path d="M2 6 H42" stroke={props.stroke} strokeWidth={props.width + 4} />}
       <path
         d="M2 6 H38"
-        stroke={props.double ? "var(--color-kraft-300)" : props.stroke}
+        stroke={props.double ? 'var(--color-kraft-300)' : props.stroke}
         strokeWidth={props.double ? props.width - 0.5 : props.width}
         strokeDasharray={props.dash}
         strokeLinecap="round"
@@ -522,45 +426,29 @@ function Legend() {
       aria-label="Referencias"
       className="mx-auto mt-5 grid max-w-7xl grid-cols-2 gap-x-4 gap-y-1.5 px-4 text-sm sm:flex sm:flex-wrap sm:gap-x-6 sm:px-6 sm:text-[15px]"
     >
+      <li className={item}>{line({ stroke: 'var(--color-thread)', width: 3, arrow: true })} Línea principal</li>
       <li className={item}>
-        {line({ stroke: "var(--color-thread)", width: 3, arrow: true })} Línea
-        principal
-      </li>
-      <li className={item}>
-        {line({ stroke: "var(--color-graphite)", width: 2, arrow: true })}{" "}
-        {LINEAGE_META.alumno_de.label}
+        {line({ stroke: 'var(--color-graphite)', width: 2, arrow: true })} {LINEAGE_META.alumno_de.label}
       </li>
       <li className={item}>
         {line({
-          stroke: "var(--color-graphite)",
+          stroke: 'var(--color-graphite)',
           width: 2,
-          dash: "2 6",
+          dash: '2 6',
           arrow: true,
-        })}{" "}
+        })}{' '}
         {LINEAGE_META.influencia.label}
       </li>
+      <li className={item}>{line({ stroke: 'var(--color-graphite)', width: 2, double: true })} colegas / contemporáneos</li>
       <li className={item}>
-        {line({ stroke: "var(--color-graphite)", width: 2, double: true })}{" "}
-        colegas / contemporáneos
-      </li>
-      <li className={item}>
-        {line({ stroke: "var(--color-graphite)", width: 1.5, dash: "1 4" })}{" "}
-        {LINEAGE_META.institucion.label}
+        {line({ stroke: 'var(--color-graphite)', width: 1.5, dash: '1 4' })} {LINEAGE_META.institucion.label}
       </li>
     </ul>
   );
 }
 
 /** Vista accesible y liviana: el mismo linaje como lista, generación por generación. */
-function LineageList({
-  people,
-  edges,
-  names,
-}: {
-  people: GraphPerson[];
-  edges: GraphEdge[];
-  names: Map<string, string>;
-}) {
+function LineageList({ people, edges, names }: { people: GraphPerson[]; edges: GraphEdge[]; names: Map<string, string> }) {
   const layout = useMemo(() => layoutLineage(people, edges), [people, edges]);
   const ordered = useMemo(
     () =>
@@ -569,8 +457,7 @@ function LineageList({
         .sort(
           (a, b) =>
             (layout.ranks.get(a.slug) ?? 0) - (layout.ranks.get(b.slug) ?? 0) ||
-            (layout.positions.get(a.slug)?.x ?? 0) -
-              (layout.positions.get(b.slug)?.x ?? 0),
+            (layout.positions.get(a.slug)?.x ?? 0) - (layout.positions.get(b.slug)?.x ?? 0),
         ),
     [people, layout],
   );
@@ -578,24 +465,17 @@ function LineageList({
   const describe = (slug: string) => {
     const parts: string[] = [];
     for (const e of edges) {
-      if (e.from === slug)
-        parts.push(`${LINEAGE_META[e.type].label} ${names.get(e.to)}`);
-      else if (e.to === slug && e.type === "colega")
-        parts.push(`${LINEAGE_META.colega.label} ${names.get(e.from)}`);
+      if (e.from === slug) parts.push(`${LINEAGE_META[e.type].label} ${names.get(e.to)}`);
+      else if (e.to === slug && e.type === 'colega') parts.push(`${LINEAGE_META.colega.label} ${names.get(e.from)}`);
     }
-    return parts.join("; ");
+    return parts.join('; ');
   };
   const row = (p: GraphPerson) => (
     <li key={p.slug} className="border-b border-kraft-500/40 py-3">
-      <Link
-        href={`/persona/${p.slug}`}
-        className="text-lg font-bold underline decoration-2 underline-offset-4"
-      >
+      <Link href={`/persona/${p.slug}`} className="text-lg font-bold underline decoration-2 underline-offset-4">
         {p.name}
       </Link>
-      {lifeDates(p) && (
-        <span className="tabular ml-2 text-kraft-900">{lifeDates(p)}</span>
-      )}
+      {lifeDates(p) && <span className="tabular ml-2 text-kraft-900">{lifeDates(p)}</span>}
       {describe(p.slug) && <p className="mt-0.5">{describe(p.slug)}.</p>}
     </li>
   );

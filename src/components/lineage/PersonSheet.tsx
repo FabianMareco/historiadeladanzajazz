@@ -1,13 +1,8 @@
-import type { ReactNode } from "react";
-import { Markdown } from "@/components/ui/Markdown";
-import { CATEGORY_META } from "@/lib/categories";
-import {
-  lifeDates,
-  relationsOf,
-  type GraphEdge,
-  type GraphPerson,
-} from "@/lib/lineage";
-import type { Category } from "@/lib/schema";
+import type { ReactNode } from 'react';
+import { Markdown } from '@/components/ui/Markdown';
+import { CATEGORY_META } from '@/lib/categories';
+import { lifeDates, relationsOf, type GraphEdge, type GraphPerson } from '@/lib/lineage';
+import type { Category } from '@/lib/schema';
 
 export type SheetEvent = {
   slug: string;
@@ -28,7 +23,7 @@ type Props = {
   personLink: (slug: string, name: string) => ReactNode;
   eventLink: (e: SheetEvent) => ReactNode;
   headingId?: string;
-  as?: "h1" | "h2";
+  as?: 'h1' | 'h2';
   admin?: boolean;
   tools?: ReactNode;
 };
@@ -43,58 +38,45 @@ export function PersonSheet({
   personLink,
   eventLink,
   headingId,
-  as: H = "h2",
+  as: H = 'h2',
   admin,
   tools,
 }: Props) {
   const rel = relationsOf(p.slug, edges);
   const other = (e: GraphEdge) => (e.from === p.slug ? e.to : e.from);
-  const inst = p.kind === "institucion";
+  const inst = p.kind === 'institucion';
   const dates = lifeDates(p);
 
   const groups: [string, GraphEdge[]][] = [
-    ["Maestros/as", rel.maestros],
-    ["Alumnos/as", rel.alumnos],
-    ["Colegas y contemporáneos/as", rel.colegas],
-    ["Influencias", rel.influencias],
-    ["Influyó en", rel.influyoEn],
-    [
-      inst ? "Integrantes" : "Instituciones",
-      inst ? rel.integrantes : rel.instituciones,
-    ],
+    ['Maestros/as', rel.maestros],
+    ['Alumnos/as', rel.alumnos],
+    ['Colegas y contemporáneos/as', rel.colegas],
+    ['Influencias', rel.influencias],
+    ['Influyó en', rel.influyoEn],
+    [inst ? 'Integrantes' : 'Instituciones', inst ? rel.integrantes : rel.instituciones],
   ];
 
   return (
     <article aria-labelledby={headingId} className="space-y-6">
       <header>
         <p className="text-sm font-bold text-kraft-900">
-          {inst ? "Institución" : p.roles.join(" · ") || "Persona"}
+          {inst ? 'Institución' : p.roles.join(' · ') || 'Persona'}
           {p.country && ` · ${p.country}`}
         </p>
-        <H
-          id={headingId}
-          tabIndex={-1}
-          className="marker mt-1 text-3xl [text-wrap:balance] sm:text-4xl"
-        >
+        <H id={headingId} tabIndex={-1} className="marker mt-1 text-3xl [text-wrap:balance] sm:text-4xl">
           {p.name}
         </H>
         {dates && <p className="tabular mt-2 text-lg font-bold">{dates}</p>}
-        {admin && (p.status === "draft" || !p.verified) && (
+        {admin && (p.status === 'draft' || !p.verified) && (
           <p className="mt-2 inline-block rounded-sm bg-ink px-2 py-0.5 text-sm font-bold text-paper">
-            {p.status === "draft"
-              ? "Borrador · no se ve en el sitio público"
-              : "⚠ A verificar"}
+            {p.status === 'draft' ? 'Borrador · no se ve en el sitio público' : '⚠ A verificar'}
           </p>
         )}
       </header>
 
       {tools}
 
-      {p.bio && (
-        <Markdown className="max-w-[65ch] text-[17px] leading-relaxed">
-          {p.bio}
-        </Markdown>
-      )}
+      {p.bio && <Markdown className="max-w-[65ch] text-[17px] leading-relaxed">{p.bio}</Markdown>}
 
       {groups.some(([, list]) => list.length > 0) && (
         <section aria-label="Relaciones">
@@ -103,28 +85,16 @@ export function PersonSheet({
               .filter(([, list]) => list.length > 0)
               .map(([label, list]) => (
                 <div key={label}>
-                  <dt className="text-sm font-bold tracking-wide text-kraft-900 uppercase">
-                    {label}
-                  </dt>
+                  <dt className="text-sm font-bold tracking-wide text-kraft-900 uppercase">{label}</dt>
                   <dd className="mt-1">
                     <ul className="space-y-1">
                       {list.map((e) => (
                         <li key={e.id}>
-                          {personLink(
-                            other(e),
-                            names.get(other(e)) ?? other(e),
+                          {personLink(other(e), names.get(other(e)) ?? other(e))}
+                          {admin && (e.status === 'draft' || e.verified === false) && (
+                            <span className="ml-1.5 text-sm font-bold">{e.status === 'draft' ? '(borrador ⚠)' : '⚠'}</span>
                           )}
-                          {admin &&
-                            (e.status === "draft" || e.verified === false) && (
-                              <span className="ml-1.5 text-sm font-bold">
-                                {e.status === "draft" ? "(borrador ⚠)" : "⚠"}
-                              </span>
-                            )}
-                          {e.note && (
-                            <span className="block text-sm text-kraft-900">
-                              {e.note}
-                            </span>
-                          )}
+                          {e.note && <span className="block text-sm text-kraft-900">{e.note}</span>}
                         </li>
                       ))}
                     </ul>
@@ -136,26 +106,16 @@ export function PersonSheet({
       )}
 
       {events.length > 0 && (
-        <section
-          aria-labelledby={headingId ? `${headingId}-tarjetas` : undefined}
-        >
-          <h3
-            id={headingId ? `${headingId}-tarjetas` : undefined}
-            className="marker text-xl"
-          >
+        <section aria-labelledby={headingId ? `${headingId}-tarjetas` : undefined}>
+          <h3 id={headingId ? `${headingId}-tarjetas` : undefined} className="marker text-xl">
             En el tablero
           </h3>
           <ul className="mt-3 space-y-2">
             {events.map((e) => (
               <li key={e.slug} className="flex items-baseline gap-2">
-                <span
-                  aria-hidden
-                  className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${CATEGORY_META[e.category].dot}`}
-                />
+                <span aria-hidden className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${CATEGORY_META[e.category].dot}`} />
                 <span className="min-w-0">
-                  <span className="tabular mr-2 text-sm font-bold text-kraft-900">
-                    {e.dateLabel}
-                  </span>
+                  <span className="tabular mr-2 text-sm font-bold text-kraft-900">{e.dateLabel}</span>
                   {eventLink(e)}
                 </span>
               </li>

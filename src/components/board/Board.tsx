@@ -108,8 +108,7 @@ export function Board({ events: publicEvents }: { events: BoardEvent[] }) {
   // Arrastrar para reordenar: sólo admin, sin filtros (el orden se ve completo)
   const sortable = admin && !filtering;
 
-  const toggleCategory = (c: Category) =>
-    setCategories((cs) => (cs.includes(c) ? cs.filter((x) => x !== c) : [...cs, c]));
+  const toggleCategory = (c: Category) => setCategories((cs) => (cs.includes(c) ? cs.filter((x) => x !== c) : [...cs, c]));
 
   const clear = () => {
     setQuery('');
@@ -123,43 +122,34 @@ export function Board({ events: publicEvents }: { events: BoardEvent[] }) {
     <div>
       {/* ───────── Controles ───────── */}
       <div className="z-30 border-b-2 border-slat/60 bg-kraft-200/95 md:sticky md:top-[52px] md:backdrop-blur md:supports-[backdrop-filter]:bg-kraft-200/85">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <label className="relative min-w-0 flex-1 basis-56">
-              <span className="sr-only">Buscar en el tablero</span>
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Buscar: Charleston, Cole, Harlem…"
-                className="w-full rounded border-2 border-ink bg-paper px-3 py-2 text-base placeholder:text-kraft-700"
-              />
-            </label>
-            <label className="flex cursor-pointer items-center gap-2 font-bold">
-              <input
-                type="checkbox"
-                role="switch"
-                checked={onlyDance}
-                onChange={(e) => setOnlyDance(e.target.checked)}
-                className="h-5 w-5 accent-ink"
-              />
-              Solo danza
-            </label>
-            <div role="group" aria-label="Vista" className="flex overflow-hidden rounded border-2 border-ink">
-              {(['detallada', 'compacta'] as const).map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  aria-pressed={view === v}
-                  onClick={() => setView(v)}
-                  className="px-3 py-1.5 text-sm font-bold capitalize aria-pressed:bg-ink aria-pressed:text-paper"
-                >
-                  {v}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div role="group" aria-label="Filtrar por categoría" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5">
+          <label className="relative min-w-0 flex-1 basis-56 lg:max-w-[15rem]">
+            <span className="sr-only">Buscar en el tablero</span>
+            <svg
+              aria-hidden
+              viewBox="0 0 24 24"
+              className="pointer-events-none absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            >
+              <circle cx="10.5" cy="10.5" r="6.5" />
+              <path d="m15.5 15.5 5 5" />
+            </svg>
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Buscar: Charleston, Cole, Harlem…"
+              className="w-full rounded border-2 border-ink bg-paper py-1.5 pr-3 pl-8 text-base placeholder:text-kraft-700"
+            />
+          </label>
+          <div
+            role="group"
+            aria-label="Filtrar por categoría"
+            className="chip-scroll order-last -mx-1 flex w-full gap-1.5 overflow-x-auto px-1 py-0.5 [scrollbar-width:none] lg:order-none lg:w-auto lg:min-w-0 lg:flex-1"
+          >
             {CATEGORIES.map((c) => {
               const on = categories.includes(c);
               return (
@@ -168,75 +158,112 @@ export function Board({ events: publicEvents }: { events: BoardEvent[] }) {
                   type="button"
                   aria-pressed={on}
                   onClick={() => toggleCategory(c)}
-                  className={`flex shrink-0 items-center gap-1.5 rounded-full border-2 px-3 py-1 text-sm font-bold ${
-                    on ? `border-ink ${CATEGORY_META[c].className}` : 'border-ink/40 bg-paper/60'
+                  className={`flex shrink-0 items-center gap-1.5 rounded-full border-2 px-2.5 py-1 text-sm font-bold whitespace-nowrap transition-colors duration-150 ${
+                    on ? `border-ink ${CATEGORY_META[c].className}` : 'border-ink/30 bg-paper/60 hover:border-ink/70'
                   }`}
                 >
                   <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${CATEGORY_META[c].dot}`} />
-                  {CATEGORY_META[c].label}
+                  {CATEGORY_META[c].short}
                 </button>
               );
             })}
           </div>
+          <label className="flex cursor-pointer items-center gap-2 font-bold whitespace-nowrap">
+            <input
+              type="checkbox"
+              role="switch"
+              checked={onlyDance}
+              onChange={(e) => setOnlyDance(e.target.checked)}
+              className="h-5 w-5 accent-ink"
+            />
+            Solo danza
+          </label>
+          <div role="group" aria-label="Vista" className="flex overflow-hidden rounded border-2 border-ink">
+            {(['detallada', 'compacta'] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={view === v}
+                onClick={() => setView(v)}
+                className="px-3 py-1 text-sm font-bold capitalize transition-colors duration-150 hover:bg-kraft-100 aria-pressed:bg-ink aria-pressed:text-paper"
+              >
+                {v}
+              </button>
+            ))}
+          </div>
+
           {admin && (
-            <div role="group" aria-label="Filtros de administración" className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded border-2 border-dashed border-ink/50 px-3 py-1.5 text-sm">
+            <div
+              role="group"
+              aria-label="Filtros de administración"
+              className="order-last flex w-full flex-wrap items-center gap-x-5 gap-y-2 rounded border-2 border-dashed border-ink/50 px-3 py-1.5 text-sm"
+            >
               <span className="font-bold">Admin:</span>
               <label className="flex items-center gap-1.5">
-                <input type="checkbox" checked={onlyDrafts} onChange={(e) => setOnlyDrafts(e.target.checked)} className="h-4 w-4 accent-ink" />
+                <input
+                  type="checkbox"
+                  checked={onlyDrafts}
+                  onChange={(e) => setOnlyDrafts(e.target.checked)}
+                  className="h-4 w-4 accent-ink"
+                />
                 Sólo borradores
               </label>
               <label className="flex items-center gap-1.5">
-                <input type="checkbox" checked={onlyUnverified} onChange={(e) => setOnlyUnverified(e.target.checked)} className="h-4 w-4 accent-ink" />
+                <input
+                  type="checkbox"
+                  checked={onlyUnverified}
+                  onChange={(e) => setOnlyUnverified(e.target.checked)}
+                  className="h-4 w-4 accent-ink"
+                />
                 Sólo ⚠ a verificar
               </label>
-              <span className="text-kraft-900">{sortable ? 'Arrastrá ⠿ para reordenar dentro de una fila.' : 'Quitá los filtros para reordenar.'}</span>
+              <span className="text-kraft-900">
+                {sortable ? 'Arrastrá ⠿ para reordenar dentro de una fila.' : 'Quitá los filtros para reordenar.'}
+              </span>
             </div>
           )}
-          <p aria-live="polite" className="text-sm">
-            {visible.length} {visible.length === 1 ? 'tarjeta' : 'tarjetas'}
-            {filtering && (
-              <>
-                {' '}
-                ·{' '}
-                <button type="button" onClick={clear} className="font-bold underline underline-offset-2">
-                  Quitar filtros
-                </button>
-              </>
-            )}
-          </p>
         </div>
       </div>
 
       {/* ───────── Filas ───────── */}
-      <div className={`mx-auto max-w-7xl px-2 sm:px-4 ${compact ? 'py-3' : 'py-6'}`}>
-        {rows.length === 0 && (
-          <p className="pinned mx-auto mt-10 max-w-md p-6 text-center text-lg">No hay tarjetas que coincidan.</p>
-        )}
+      <div className={`mx-auto max-w-7xl px-2 sm:px-4 ${compact ? 'py-3' : 'py-5'}`}>
+        <p aria-live="polite" className="tabular mb-1 text-right text-sm">
+          {visible.length} {visible.length === 1 ? 'tarjeta' : 'tarjetas'}
+          {filtering && (
+            <>
+              {' · '}
+              <button type="button" onClick={clear} className="font-bold underline underline-offset-2">
+                Quitar filtros
+              </button>
+            </>
+          )}
+        </p>
+        {rows.length === 0 && <p className="pinned mx-auto mt-10 max-w-md p-6 text-center text-lg">No hay tarjetas que coincidan.</p>}
         {rows.map(({ era, events: rowEvents }) => (
           <section key={era ?? 'sin-fecha'} aria-label={era ? ERA_LABELS[era] : 'Fechas a completar'}>
             <div className={`flex ${compact ? 'gap-2 py-3' : 'gap-3 py-6'}`}>
               <h2
-                className={`marker sticky top-24 shrink-0 select-none self-start text-kraft-700 [writing-mode:vertical-rl] rotate-180 md:top-56 ${
+                className={`marker sticky top-24 shrink-0 select-none self-start text-kraft-700 [writing-mode:vertical-rl] rotate-180 md:top-40 lg:top-32 ${
                   compact ? 'w-6 text-lg' : 'w-8 text-2xl sm:w-12 sm:text-4xl'
                 }`}
               >
                 {era ? ERA_LABELS[era] : 'Sin fecha'}
               </h2>
               <div className="min-w-0 flex-1">
-                {era === 'pre1900'
-                  ? SUB_ERAS.map((sub) => {
-                      const subEvents = rowEvents.filter((e) => (e.subEra ?? 's19') === sub);
-                      if (!subEvents.length) return null;
-                      return (
-                        <div key={sub} className="mb-4 last:mb-0">
-                          <h3 className="mb-3 text-sm font-bold uppercase tracking-widest text-kraft-900">
-                            {SUB_ERA_LABELS[sub]}
-                          </h3>
-                          <CardRow events={subEvents} compact={compact} admin={admin} sortable={sortable} />
-                        </div>
-                      );
-                    })
-                  : <CardRow events={rowEvents} compact={compact} admin={admin} sortable={sortable} />}
+                {era === 'pre1900' ? (
+                  SUB_ERAS.map((sub) => {
+                    const subEvents = rowEvents.filter((e) => (e.subEra ?? 's19') === sub);
+                    if (!subEvents.length) return null;
+                    return (
+                      <div key={sub} className="mb-4 last:mb-0">
+                        <h3 className="mb-3 text-sm font-bold uppercase tracking-widest text-kraft-900">{SUB_ERA_LABELS[sub]}</h3>
+                        <CardRow events={subEvents} compact={compact} admin={admin} sortable={sortable} />
+                      </div>
+                    );
+                  })
+                ) : (
+                  <CardRow events={rowEvents} compact={compact} admin={admin} sortable={sortable} />
+                )}
               </div>
             </div>
             <div className="slat" aria-hidden="true" />
@@ -246,4 +273,3 @@ export function Board({ events: publicEvents }: { events: BoardEvent[] }) {
     </div>
   );
 }
-

@@ -24,17 +24,16 @@ export function MobileNav({ items, label }: { items: { href: string; label: stri
       {open && (
         <nav id={id} aria-label={label} className="absolute inset-x-0 top-full border-b-4 border-slat bg-kraft-200 shadow-lg">
           <ul className="mx-auto max-w-7xl px-4 py-2">
-            {items.map((i) => (
-              <li key={i.href}>
-                <Link
-                  href={i.href}
-                  aria-current={pathname === i.href ? 'page' : undefined}
-                  className="block py-3 text-lg font-bold"
-                >
-                  {i.label}
-                </Link>
-              </li>
-            ))}
+            {items.map((i) => {
+              const active = pathname === i.href || pathname.startsWith(`${i.href}/`);
+              return (
+                <li key={i.href}>
+                  <Link href={i.href} aria-current={active ? 'page' : undefined} className="block py-3 text-lg font-bold">
+                    <span className={active ? 'highlight' : undefined}>{i.label}</span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </nav>
       )}
