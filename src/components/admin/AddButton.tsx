@@ -40,6 +40,7 @@ export function AddButton() {
     { label: 'Fuente', glyph: '❝', request: { kind: 'source' } },
     { label: 'Persona', glyph: '☺', request: { kind: 'person' } },
     { label: 'Relación (linaje)', glyph: '⇄', request: { kind: 'relation' } },
+    { label: 'Parada del mapa', glyph: '⌖', request: { kind: 'place' } },
   ];
 
   return (

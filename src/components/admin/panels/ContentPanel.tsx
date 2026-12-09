@@ -6,7 +6,7 @@ import { useAdminData, useLive } from '@/lib/admin/AdminData';
 import { matchesQuery } from '@/lib/search';
 import { useEditor, type EditorRequest } from '../EditorHost';
 
-type Tab = 'pendientes' | 'personas' | 'relaciones' | 'fuentes' | 'notas';
+type Tab = 'pendientes' | 'personas' | 'relaciones' | 'fuentes' | 'paradas' | 'notas';
 
 const LINEAGE_LABEL = { alumno_de: 'alumno/a de', influencia: 'influencia de', colega: 'colega de', institucion: 'formó parte de' } as const;
 
@@ -17,6 +17,7 @@ export function ContentPanel() {
   const sources = useLive('sources');
   const lineage = useLive('lineage');
   const notes = useLive('notes');
+  const places = useLive('places');
   const editor = useEditor();
   const [tab, setTab] = useState<Tab>('pendientes');
   const [q, setQ] = useState('');
@@ -31,6 +32,7 @@ export function ContentPanel() {
         ...events.filter((e) => e.status === 'draft' || !e.verified).map((e) => ({ key: `e-${e.id}`, title: e.title, meta: `Tarjeta · ${e.dateLabel || 'sin fecha'}`, draft: e.status === 'draft', verified: e.verified, edit: { kind: 'event', id: e.id } as EditorRequest, href: `/evento/${e.id}` })),
         ...people.filter((p) => p.status === 'draft' || !p.verified).map((p) => ({ key: `p-${p.id}`, title: p.name, meta: 'Persona', draft: p.status === 'draft', verified: p.verified, edit: { kind: 'person', id: p.id } as EditorRequest })),
         ...lineage.filter((l) => l.status === 'draft' || !l.verified).map((l) => ({ key: `l-${l.id}`, title: `${personName(l.from)} → ${personName(l.to)}`, meta: `Relación · ${LINEAGE_LABEL[l.type]}`, draft: l.status === 'draft', verified: l.verified, edit: { kind: 'relation', id: l.id } as EditorRequest })),
+        ...places.filter((p) => p.status === 'draft' || !p.verified).map((p) => ({ key: `pl-${p.id}`, title: p.name, meta: 'Parada del mapa', draft: p.status === 'draft', verified: p.verified, edit: { kind: 'place', id: p.id } as EditorRequest, href: `/mapa?parada=${p.id}` })),
         ...sources.filter((s) => s.status === 'draft' || !s.verified).map((s) => ({ key: `s-${s.id}`, title: s.apa.replace(/\*/g, ''), meta: 'Fuente', draft: s.status === 'draft', verified: s.verified, edit: { kind: 'source', id: s.id } as EditorRequest })),
       ],
       personas: people
@@ -38,16 +40,20 @@ export function ContentPanel() {
         .sort((a, b) => a.title.localeCompare(b.title, 'es')),
       relaciones: lineage.map((l) => ({ key: l.id, title: `${personName(l.from)} — ${LINEAGE_LABEL[l.type]} — ${personName(l.to)}`, meta: l.note || '', draft: l.status === 'draft', verified: l.verified, edit: { kind: 'relation', id: l.id } as EditorRequest })),
       fuentes: sources.map((s) => ({ key: s.id, title: s.apa.replace(/\*/g, ''), meta: s.type, draft: s.status === 'draft', verified: s.verified, edit: { kind: 'source', id: s.id } as EditorRequest })),
+      paradas: [...places]
+        .sort((a, b) => a.routeOrder - b.routeOrder)
+        .map((p) => ({ key: p.id, title: `${p.routeOrder}. ${p.name}`, meta: [p.yearFrom, p.yearTo].filter((y) => y != null).join('–') || '—', draft: p.status === 'draft', verified: p.verified, edit: { kind: 'place', id: p.id } as EditorRequest })),
       notas: notes.map((n) => ({ key: n.id, title: n.body.slice(0, 120), meta: `${n.visibility === 'private' ? 'Privada' : 'Pública'} · ${eventTitle(n.eventId) ?? (n.personId ? personName(n.personId) : '')}`, draft: false, verified: null, edit: { kind: 'note', id: n.id } as EditorRequest })),
     };
     return all[tab].filter((r) => matchesQuery(`${r.title} ${r.meta}`, q));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- personName/eventTitle derivan de people/events
-  }, [tab, q, events, people, sources, lineage, notes]);
+  }, [tab, q, events, people, sources, lineage, notes, places]);
 
   const NEW: Partial<Record<Tab, [string, EditorRequest]>> = {
     personas: ['+ Persona', { kind: 'person' }],
     relaciones: ['+ Relación', { kind: 'relation' }],
     fuentes: ['+ Fuente', { kind: 'source' }],
+    paradas: ['+ Parada', { kind: 'place' }],
     notas: ['+ Nota', { kind: 'note' }],
   };
   const TABS: [Tab, string][] = [
@@ -55,6 +61,7 @@ export function ContentPanel() {
     ['personas', `Personas (${people.length})`],
     ['relaciones', `Relaciones (${lineage.length})`],
     ['fuentes', `Fuentes (${sources.length})`],
+    ['paradas', `Paradas (${places.length})`],
     ['notas', `Notas (${notes.length})`],
   ];
 

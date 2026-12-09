@@ -15,7 +15,7 @@ Investigación y contenido: **Fabián Mareco**.
 | 2 | Tablero con datos semilla, filtros, buscador, modal | ✔ |
 | 3 | Administración ("+ Agregar", edición, Storage, papelera, backup) | ✔ |
 | 4 | Linaje (árbol, fichas de persona, "Ver mi linaje") | ✔ |
-| 5 | Mapa del viaje | pendiente |
+| 5 | Mapa del viaje (ruta animada, deslizador de época) | ✔ |
 | 6 | Raíces y Estilos | pendiente |
 | 7 | Modo presentación y bibliografía | pendiente |
 | 8 | Modo estudio, i18n, SEO, PWA | pendiente |

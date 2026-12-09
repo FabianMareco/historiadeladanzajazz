@@ -446,3 +446,75 @@
     mask-image: none;
   }
 }
+
+/* ─────────────────────────────────────────────
+   Mapa del viaje
+   ───────────────────────────────────────────── */
+.route-seg {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.2s var(--ease-in-out);
+}
+.route-seg[data-on] {
+  stroke-dashoffset: 0;
+}
+.map-stop {
+  cursor: pointer;
+  opacity: 0;
+  transform-box: fill-box;
+  transition: opacity 400ms var(--ease-out);
+  pointer-events: none;
+}
+.map-stop[data-on] {
+  opacity: 1;
+  pointer-events: auto;
+}
+.map-stop:focus {
+  outline: none;
+}
+.map-stop__pin {
+  fill: var(--color-graphite);
+  transition: fill 300ms var(--ease-out);
+}
+.map-stop[data-active] .map-stop__pin {
+  fill: var(--color-thread);
+}
+.map-stop__ring {
+  opacity: 0;
+}
+.map-stop[data-selected] .map-stop__ring,
+.map-stop:focus-visible .map-stop__ring {
+  opacity: 1;
+}
+.map-stop__n {
+  fill: var(--color-paper);
+  font-family: var(--font-marker);
+  font-size: 15px;
+  pointer-events: none;
+}
+.map-stop__label {
+  fill: var(--color-ink);
+  font-family: var(--font-marker);
+  font-size: 19px;
+  paint-order: stroke;
+  stroke: var(--color-kraft-100);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .map-stop[data-on]:hover .map-stop__ring {
+    opacity: 0.5;
+  }
+}
+.map-range {
+  accent-color: var(--color-thread);
+  height: 2.25rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-seg,
+  .map-stop,
+  .map-stop__pin {
+    transition: none;
+  }
+}

@@ -9,7 +9,8 @@ export type EditorRequest =
   | { kind: 'note'; id?: string; eventId?: string; personId?: string }
   | { kind: 'source'; id?: string }
   | { kind: 'person'; id?: string }
-  | { kind: 'relation'; id?: string; from?: string };
+  | { kind: 'relation'; id?: string; from?: string }
+  | { kind: 'place'; id?: string };
 
 type EditorContextValue = { open: (r: EditorRequest) => void };
 
@@ -24,6 +25,7 @@ const NoteForm = dynamic(() => import('./forms/NoteForm'));
 const SourceForm = dynamic(() => import('./forms/SourceForm'));
 const PersonForm = dynamic(() => import('./forms/PersonForm'));
 const RelationForm = dynamic(() => import('./forms/RelationForm'));
+const PlaceForm = dynamic(() => import('./forms/PlaceForm'));
 
 const TITLES: Record<EditorRequest['kind'], [string, string]> = {
   event: ['Nueva tarjeta', 'Editar tarjeta'],
@@ -32,6 +34,7 @@ const TITLES: Record<EditorRequest['kind'], [string, string]> = {
   source: ['Nueva fuente', 'Editar fuente'],
   person: ['Nueva persona', 'Editar persona'],
   relation: ['Nueva relación', 'Editar relación'],
+  place: ['Nueva parada del mapa', 'Editar parada'],
 };
 
 const MEDIA_TITLES = { image: 'Agregar foto', video: 'Agregar video', material: 'Agregar material' } as const;
@@ -69,6 +72,7 @@ function EditorPanel({ request, onClose: close }: { request: EditorRequest; onCl
           {request.kind === 'source' && <SourceForm id={request.id} onDone={close} />}
           {request.kind === 'person' && <PersonForm id={request.id} onDone={close} />}
           {request.kind === 'relation' && <RelationForm id={request.id} from={request.from} onDone={close} />}
+          {request.kind === 'place' && <PlaceForm id={request.id} onDone={close} />}
         </EditorDialog>
   );
 }

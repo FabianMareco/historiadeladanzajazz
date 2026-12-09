@@ -163,6 +163,8 @@ export const placeSchema = editableSchema.extend({
   yearFrom: z.number().int().nullable().optional(),
   yearTo: z.number().int().nullable().optional(),
   routeOrder: z.number().default(0),
+  /** De qué parada llega la ruta. Sin valor = la anterior en el orden; null = empieza un recorrido nuevo. */
+  routeFrom: z.string().nullable().optional(),
 });
 export type Place = z.infer<typeof placeSchema>;
 
