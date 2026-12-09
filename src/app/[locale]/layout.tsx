@@ -8,6 +8,7 @@ import { AuthProvider } from '@/lib/auth/AuthProvider';
 import { AdminRoot } from '@/components/admin/AdminRoot';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
+import { ServiceWorker } from '@/components/pwa/ServiceWorker';
 import '../globals.css';
 
 const marker = Permanent_Marker({
@@ -38,6 +39,7 @@ export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Pr
     description: t('description'),
     authors: [{ name: t('author') }],
     openGraph: { type: 'website', siteName: t('title'), locale },
+    appleWebApp: { capable: true, title: 'Danza Jazz', statusBarStyle: 'default' },
   };
 }
 
@@ -65,6 +67,7 @@ export default async function LocaleLayout({ children, modal, params }: LayoutPr
               </main>
               {modal}
               <SiteFooter />
+              <ServiceWorker />
             </AdminRoot>
           </AuthProvider>
         </NextIntlClientProvider>

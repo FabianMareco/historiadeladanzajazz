@@ -5,5 +5,6 @@ export default createMiddleware(routing);
 
 export const config = {
   // Todo menos API, archivos internos de Next y archivos con extensión
-  matcher: '/((?!api|_next|_vercel|.*\\..*).*)',
+  // (las imágenes Open Graph tampoco: su URL ya trae el idioma)
+  matcher: '/((?!api|_next|_vercel|.*opengraph-image|.*\\..*).*)',
 };
