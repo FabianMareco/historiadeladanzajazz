@@ -10,7 +10,9 @@ const LABEL: Record<string, string> = {
   lineage: 'Relación',
   sources: 'Fuente',
   notes: 'Nota',
-  places: 'Lugar',
+  places: 'Parada',
+  styles: 'Estilo',
+  pages: 'Página',
 };
 
 export function TrashPanel() {
@@ -21,7 +23,7 @@ export function TrashPanel() {
 
   const items = useMemo(() => {
     const out: { name: CollectionName; id: string; title: string; deletedAt: string }[] = [];
-    for (const name of ['events', 'people', 'lineage', 'sources', 'notes', 'places'] as const) {
+    for (const name of ['events', 'people', 'lineage', 'sources', 'notes', 'places', 'styles', 'pages'] as const) {
       for (const d of data[name] as ({ id: string; deletedAt?: string | null } & Record<string, unknown>)[]) {
         if (!d.deletedAt) continue;
         const title = String(d.title ?? d.name ?? d.apa ?? d.body ?? (d.from ? `${d.from} → ${d.to}` : d.id)).replace(/\*/g, '').slice(0, 120);

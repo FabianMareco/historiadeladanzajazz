@@ -41,6 +41,7 @@ export function AddButton() {
     { label: 'Persona', glyph: '☺', request: { kind: 'person' } },
     { label: 'Relación (linaje)', glyph: '⇄', request: { kind: 'relation' } },
     { label: 'Parada del mapa', glyph: '⌖', request: { kind: 'place' } },
+    { label: 'Estilo', glyph: '✦', request: { kind: 'style' } },
   ];
 
   return (

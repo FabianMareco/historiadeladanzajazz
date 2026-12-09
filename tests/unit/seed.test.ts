@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { seedEvents, seedNotes, seedPeople, seedPlaces, seedSources } from '@/content/seed';
+import { seedEvents, seedNotes, seedPages, seedPeople, seedPlaces, seedSources, seedStyles } from '@/content/seed';
 
 describe('contenido semilla', () => {
   it('valida y no tiene slugs repetidos', () => {
@@ -20,6 +20,31 @@ describe('contenido semilla', () => {
       if (e.placeId) expect(places, `${e.slug} → ${e.placeId}`).toContain(e.placeId);
     }
     for (const n of seedNotes) if (n.eventId) expect(events).toContain(n.eventId);
+    for (const st of seedStyles) {
+      for (const p of st.personIds) expect(people, `${st.slug} → ${p}`).toContain(p);
+      for (const e of st.eventIds) expect(events, `${st.slug} → ${e}`).toContain(e);
+    }
+  });
+
+  it('estilos: los seis de la consigna, sin videos inventados', () => {
+    expect(seedStyles.map((s) => s.slug)).toEqual([
+      'jazz-vernaculo',
+      'jazz-teatral',
+      'modern-jazz',
+      'jazz-lirico',
+      'contemporary-jazz',
+      'jazz-fusion',
+    ]);
+    for (const s of seedStyles) expect(s.media).toEqual([]);
+  });
+
+  it('raíces: sin citas textuales inventadas, con marcadores para completar', () => {
+    const raices = seedPages.find((p) => p.slug === 'raices')!;
+    const text = raices.sections.map((s) => s.body).join('\n');
+    expect(text).toContain('[CITA A COMPLETAR — Stearns p. __]');
+    expect(text).not.toMatch(/[«"“][^»"”]{40,}[»"”]\s*\(/); // nada con forma de cita textual atribuida
+    expect(text).toContain('personas esclavizadas');
+    expect(text).not.toMatch(/\besclavos\b/i);
   });
 
   it('calcula la fila y la sub-época', () => {

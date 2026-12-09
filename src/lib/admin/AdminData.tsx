@@ -6,7 +6,7 @@ import { useAuth } from '@/lib/auth/AuthProvider';
 import { getFirebase } from '@/lib/firebase/client';
 import { compareEvents } from '@/lib/order';
 import { plain } from '@/lib/plain';
-import type { DanceEvent, LineageEdge, Note, Person, Place, Source } from '@/lib/schema';
+import type { DanceEvent, LineageEdge, Note, Page, Person, Place, Source, Style } from '@/lib/schema';
 
 type WithId<T> = T & { id: string };
 
@@ -17,6 +17,8 @@ export type AdminCollections = {
   sources: WithId<Source>[];
   notes: WithId<Note>[];
   lineage: WithId<LineageEdge>[];
+  styles: WithId<Style>[];
+  pages: WithId<Page>[];
 };
 
 type AdminDataState = AdminCollections & { ready: boolean };
@@ -28,12 +30,14 @@ const empty: AdminDataState = {
   sources: [],
   notes: [],
   lineage: [],
+  styles: [],
+  pages: [],
   ready: false,
 };
 
 const AdminDataContext = createContext<AdminDataState>(empty);
 
-const NAMES = ['events', 'people', 'places', 'sources', 'notes', 'lineage'] as const;
+const NAMES = ['events', 'people', 'places', 'sources', 'notes', 'lineage', 'styles', 'pages'] as const;
 
 /**
  * Para admins: todo el contenido en vivo (borradores, papelera y notas privadas incluidos),

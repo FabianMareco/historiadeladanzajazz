@@ -6,7 +6,7 @@ import { useAdminData, useLive } from '@/lib/admin/AdminData';
 import { matchesQuery } from '@/lib/search';
 import { useEditor, type EditorRequest } from '../EditorHost';
 
-type Tab = 'pendientes' | 'personas' | 'relaciones' | 'fuentes' | 'paradas' | 'notas';
+type Tab = 'pendientes' | 'personas' | 'relaciones' | 'fuentes' | 'paradas' | 'estilos' | 'notas';
 
 const LINEAGE_LABEL = { alumno_de: 'alumno/a de', influencia: 'influencia de', colega: 'colega de', institucion: 'formó parte de' } as const;
 
@@ -18,6 +18,7 @@ export function ContentPanel() {
   const lineage = useLive('lineage');
   const notes = useLive('notes');
   const places = useLive('places');
+  const styles = useLive('styles');
   const editor = useEditor();
   const [tab, setTab] = useState<Tab>('pendientes');
   const [q, setQ] = useState('');
@@ -43,17 +44,21 @@ export function ContentPanel() {
       paradas: [...places]
         .sort((a, b) => a.routeOrder - b.routeOrder)
         .map((p) => ({ key: p.id, title: `${p.routeOrder}. ${p.name}`, meta: [p.yearFrom, p.yearTo].filter((y) => y != null).join('–') || '—', draft: p.status === 'draft', verified: p.verified, edit: { kind: 'place', id: p.id } as EditorRequest })),
+      estilos: [...styles]
+        .sort((a, b) => a.order - b.order)
+        .map((st) => ({ key: st.id, title: st.name, meta: st.traits.slice(0, 3).join(' · ') || '—', draft: st.status === 'draft', verified: st.verified, edit: { kind: 'style', id: st.id } as EditorRequest, href: '/estilos' })),
       notas: notes.map((n) => ({ key: n.id, title: n.body.slice(0, 120), meta: `${n.visibility === 'private' ? 'Privada' : 'Pública'} · ${eventTitle(n.eventId) ?? (n.personId ? personName(n.personId) : '')}`, draft: false, verified: null, edit: { kind: 'note', id: n.id } as EditorRequest })),
     };
     return all[tab].filter((r) => matchesQuery(`${r.title} ${r.meta}`, q));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- personName/eventTitle derivan de people/events
-  }, [tab, q, events, people, sources, lineage, notes, places]);
+  }, [tab, q, events, people, sources, lineage, notes, places, styles]);
 
   const NEW: Partial<Record<Tab, [string, EditorRequest]>> = {
     personas: ['+ Persona', { kind: 'person' }],
     relaciones: ['+ Relación', { kind: 'relation' }],
     fuentes: ['+ Fuente', { kind: 'source' }],
     paradas: ['+ Parada', { kind: 'place' }],
+    estilos: ['+ Estilo', { kind: 'style' }],
     notas: ['+ Nota', { kind: 'note' }],
   };
   const TABS: [Tab, string][] = [
@@ -62,6 +67,7 @@ export function ContentPanel() {
     ['relaciones', `Relaciones (${lineage.length})`],
     ['fuentes', `Fuentes (${sources.length})`],
     ['paradas', `Paradas (${places.length})`],
+    ['estilos', `Estilos (${styles.length})`],
     ['notas', `Notas (${notes.length})`],
   ];
 
