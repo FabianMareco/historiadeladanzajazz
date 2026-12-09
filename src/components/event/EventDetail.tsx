@@ -145,11 +145,16 @@ export function EventDetail({ data, titleId }: { data: EventDetailData; titleId:
             {sources.map((s) => (
               <li key={s.slug} className="pl-6 -indent-6">
                 <Markdown>{s.apa}</Markdown>
-                {s.url && (
-                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline">
-                    Ver fuente ↗
-                  </a>
-                )}
+                <span className="flex flex-wrap gap-x-4">
+                  {s.url && (
+                    <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline">
+                      Ver fuente ↗
+                    </a>
+                  )}
+                  <Link href={`/bibliografia#${s.slug}`} className="underline">
+                    En la bibliografía
+                  </Link>
+                </span>
               </li>
             ))}
           </ul>

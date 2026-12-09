@@ -17,7 +17,7 @@ Investigación y contenido: **Fabián Mareco**.
 | 4 | Linaje (árbol, fichas de persona, "Ver mi linaje") | ✔ |
 | 5 | Mapa del viaje (ruta animada, deslizador de época) | ✔ |
 | 6 | Raíces (scrollytelling) y Estilos | ✔ |
-| 7 | Modo presentación y bibliografía | pendiente |
+| 7 | Modo presentación y bibliografía | ✔ |
 | 8 | Modo estudio, i18n, SEO, PWA | pendiente |
 
 ## Requisitos

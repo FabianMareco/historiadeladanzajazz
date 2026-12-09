@@ -1,5 +1,6 @@
 'use client';
 
+import { Link } from '@/i18n/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { CATEGORY_META } from '@/lib/categories';
 import { ERA_LABELS, SUB_ERA_LABELS } from '@/lib/eras';
@@ -227,17 +228,22 @@ export function Board({ events: publicEvents }: { events: BoardEvent[] }) {
 
       {/* ───────── Filas ───────── */}
       <div className={`mx-auto max-w-7xl px-2 sm:px-4 ${compact ? 'py-3' : 'py-5'}`}>
-        <p aria-live="polite" className="tabular mb-1 text-right text-sm">
-          {visible.length} {visible.length === 1 ? 'tarjeta' : 'tarjetas'}
-          {filtering && (
-            <>
-              {' · '}
-              <button type="button" onClick={clear} className="font-bold underline underline-offset-2">
-                Quitar filtros
-              </button>
-            </>
-          )}
-        </p>
+        <div className="mb-1 flex items-center justify-between gap-4 px-2">
+          <Link href="/presentar" className="text-sm font-bold underline decoration-2 underline-offset-4 hover:decoration-thread">
+            Presentar en clase →
+          </Link>
+          <p aria-live="polite" className="tabular text-right text-sm">
+            {visible.length} {visible.length === 1 ? 'tarjeta' : 'tarjetas'}
+            {filtering && (
+              <>
+                {' · '}
+                <button type="button" onClick={clear} className="font-bold underline underline-offset-2">
+                  Quitar filtros
+                </button>
+              </>
+            )}
+          </p>
+        </div>
         {rows.length === 0 && <p className="pinned mx-auto mt-10 max-w-md p-6 text-center text-lg">No hay tarjetas que coincidan.</p>}
         {rows.map(({ era, events: rowEvents }) => (
           <section key={era ?? 'sin-fecha'} aria-label={era ? ERA_LABELS[era] : 'Fechas a completar'}>

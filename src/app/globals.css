@@ -54,13 +54,17 @@
     -webkit-text-size-adjust: 100%;
   }
 
-  body {
-    @apply bg-kraft-300 text-ink font-sans antialiased;
-    /* Textura de cartón: ruido fractal SVG muy suave, sin imágenes pesadas */
-    background-image:
+  :root {
+    --kraft-texture:
       radial-gradient(ellipse at 20% 0%, rgb(255 255 255 / 0.18), transparent 60%),
       radial-gradient(ellipse at 100% 100%, rgb(92 67 38 / 0.18), transparent 55%),
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36  0 0 0 0 .26  0 0 0 0 .15  0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  body {
+    @apply bg-kraft-300 text-ink font-sans antialiased;
+    /* Textura de cartón: ruido fractal SVG muy suave, sin imágenes pesadas */
+    background-image: var(--kraft-texture);
   }
 
   :focus-visible {
@@ -608,4 +612,158 @@
     animation: none;
     stroke-dashoffset: 0;
   }
+}
+
+/* ─────────────────────────────────────────────
+   Presentar (modo clase / proyector)
+   ───────────────────────────────────────────── */
+.present {
+  background-color: var(--color-kraft-300);
+  background-image: var(--kraft-texture);
+  color: var(--color-ink);
+  touch-action: pan-y;
+}
+.present-bar {
+  background: color-mix(in oklab, var(--color-kraft-200) 92%, transparent);
+  border-block: 3px solid var(--color-slat);
+}
+.present-bar:first-of-type {
+  border-top: 0;
+}
+.present-chip {
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  padding: 0.15rem 0.75rem;
+  font-weight: 700;
+}
+.present-chip[aria-pressed="true"] {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  border-color: var(--color-ink);
+}
+.present-display {
+  font-size: clamp(2.8rem, 9vw, 8.5rem);
+  line-height: 0.95;
+}
+.present-decade {
+  font-size: clamp(3.2rem, 11vw, 9rem);
+  line-height: 0.9;
+}
+.present-over {
+  font-family: var(--font-marker);
+  color: var(--color-thread);
+  font-size: clamp(1.1rem, 2vw, 1.8rem);
+}
+.present-hint {
+  color: color-mix(in oklab, currentColor 75%, transparent);
+  font-size: clamp(0.85rem, 1.2vw, 1.05rem);
+}
+.present-hint kbd {
+  border: 1.5px solid currentColor;
+  border-radius: 4px;
+  padding: 0 0.35em;
+  font-family: inherit;
+  font-weight: 700;
+}
+.present-arrow {
+  color: var(--color-thread);
+}
+.present-card {
+  transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .present-card:hover {
+    transform: rotate(var(--tilt, 0deg)) translateY(-3px);
+    box-shadow: var(--shadow-lifted);
+  }
+}
+.present-card:active {
+  transform: rotate(var(--tilt, 0deg)) scale(0.98);
+}
+.present-card-in {
+  animation: present-card-in 420ms var(--ease-out) both;
+}
+@keyframes present-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) rotate(-1.5deg);
+  }
+}
+.present-open {
+  background: rgb(23 18 13 / 0.55);
+  backdrop-filter: blur(2px);
+}
+.present-nav {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: 1.5rem;
+  font-weight: 700;
+  transition: transform 120ms var(--ease-out);
+}
+.present-nav:active {
+  transform: scale(0.94);
+}
+.present-nav:disabled {
+  opacity: 0.3;
+}
+.present-dot {
+  display: grid;
+  place-items: center;
+  min-width: 2.2rem;
+  height: 2.2rem;
+  padding-inline: 0.35rem;
+  border-radius: 6px;
+  font-family: var(--font-marker);
+  font-size: 0.95rem;
+  white-space: nowrap;
+  opacity: 0.6;
+}
+.present-dot:hover {
+  opacity: 1;
+}
+.present-dot[aria-current="step"] {
+  opacity: 1;
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+/* Alto contraste para proyectores lavados */
+.present[data-theme="contraste"] {
+  background: #0d0a07;
+  color: #fff;
+}
+.present[data-theme="contraste"] .present-bar {
+  background: #000;
+  border-color: #fff;
+}
+.present[data-theme="contraste"] .present-over,
+.present[data-theme="contraste"] .present-arrow {
+  color: #ffb4ab;
+}
+.present[data-theme="contraste"] .pinned {
+  background: #fff;
+  color: #000;
+  box-shadow: none;
+  outline: 3px solid #fff;
+}
+.present[data-theme="contraste"] .present-nav {
+  background: #fff;
+  color: #000;
+}
+.present[data-theme="contraste"] .present-dot[aria-current="step"] {
+  background: #fff;
+  color: #000;
+}
+.present[data-theme="contraste"] .present-chip[aria-pressed="true"] {
+  background: #fff;
+  color: #000;
+  border-color: #fff;
+}
+.present[data-theme="contraste"] .highlight {
+  background: #ffe14d;
+  color: #000;
 }
