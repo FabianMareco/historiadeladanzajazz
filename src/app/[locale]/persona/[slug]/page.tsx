@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { setRequestLocale } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Suspense } from 'react';
 import { PersonSheet } from '@/components/lineage/PersonSheet';
 import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { getPersonBySlug, getPublicContent } from '@/lib/content';
 import { lifeDates } from '@/lib/lineage';
+import { alternates } from '@/lib/seo';
 
 export async function generateStaticParams() {
   const { people } = await getPublicContent();
@@ -14,21 +15,22 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps<'/[locale]/persona/[slug]'>): Promise<Metadata> {
-  const { slug } = await params;
-  const data = await getPersonBySlug(slug);
-  if (!data) return { title: 'Persona no encontrada', robots: { index: false } };
+  const { locale, slug } = await params;
+  const data = await getPersonBySlug(slug, locale);
+  if (!data) return { title: (await getTranslations({ locale, namespace: 'Meta' }))('personNotFound'), robots: { index: false } };
   const { person } = data;
   const dates = lifeDates(person);
   return {
     title: person.name,
     description: [person.name, dates, person.bio].filter(Boolean).join(' · ').slice(0, 160),
+    alternates: alternates(`/persona/${person.slug}`, locale),
   };
 }
 
 async function Content({ params }: { params: PageProps<'/[locale]/persona/[slug]'>['params'] }) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
-  const data = await getPersonBySlug(slug);
+  const data = await getPersonBySlug(slug, locale);
   if (!data) notFound();
   const names = new Map(data.people.map((p) => [p.slug, p.name]));
   return (

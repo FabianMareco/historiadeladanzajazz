@@ -2,16 +2,16 @@ import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { Bibliography } from '@/components/sources/Bibliography';
 import { getPublicContent } from '@/lib/content';
+import { pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Bibliografía',
-  description: 'Fuentes de la investigación en formato APA: Stearns & Stearns, Giordano, Casalla y más, con las tarjetas que las citan.',
-};
+export async function generateMetadata({ params }: PageProps<'/[locale]/bibliografia'>): Promise<Metadata> {
+  return pageMetadata('bibliografia', (await params).locale);
+}
 
 export default async function BibliografiaPage({ params }: PageProps<'/[locale]/bibliografia'>) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const content = await getPublicContent();
+  const content = await getPublicContent(locale);
   return (
     <Bibliography
       sources={content.sources}

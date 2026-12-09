@@ -6,7 +6,8 @@ import { Link } from '@/i18n/navigation';
 import { useAdminData, useLive } from '@/lib/admin/AdminData';
 import { useAuth } from '@/lib/auth/AuthProvider';
 import { matchesQuery } from '@/lib/search';
-import { SOURCE_TYPES, type Source } from '@/lib/schema';
+import type { Source } from '@/lib/schema';
+import { SOURCE_TYPES } from '@/lib/schema/constants';
 
 export type CitingEvent = { slug: string; title: string; dateLabel: string; sourceIds: string[] };
 

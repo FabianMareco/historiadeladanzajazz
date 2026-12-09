@@ -68,6 +68,8 @@ function Graph({ people, edges: rawEdges, admin, selected, onSelect, trace, came
       id: g.id,
       type: 'group-box',
       position: { x: g.x, y: g.y },
+      width: g.width,
+      height: g.height,
       data: { label: g.label, width: g.width, height: g.height },
       selectable: false,
       focusable: false,

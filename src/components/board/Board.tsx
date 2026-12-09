@@ -4,7 +4,7 @@ import { Link } from '@/i18n/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { CATEGORY_META } from '@/lib/categories';
 import { ERA_LABELS, SUB_ERA_LABELS } from '@/lib/eras';
-import { CATEGORIES, ERAS, SUB_ERAS, type Category, type Era } from '@/lib/schema';
+import { CATEGORIES, ERAS, SUB_ERAS, type Category, type Era } from '@/lib/schema/constants';
 import { useLive, useAdminData } from '@/lib/admin/AdminData';
 import { useAuth } from '@/lib/auth/AuthProvider';
 import { matchesQuery } from '@/lib/search';

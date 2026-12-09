@@ -1,17 +1,18 @@
 import type { Metadata } from 'next';
-import { setRequestLocale } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Board, type BoardEvent } from '@/components/board/Board';
 import { getPublicContent } from '@/lib/content';
+import { pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Tablero',
-  description: 'La historia de la danza jazz, década por década: estilos, personas, contexto histórico y el linaje argentino.',
-};
+export async function generateMetadata({ params }: PageProps<'/[locale]/tablero'>): Promise<Metadata> {
+  return pageMetadata('tablero', (await params).locale);
+}
 
 export default async function TableroPage({ params }: PageProps<'/[locale]/tablero'>) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { events } = await getPublicContent();
+  const { events } = await getPublicContent(locale);
+  const t = await getTranslations('Meta.tablero');
 
   // Sólo los campos que usa el tablero (menos datos al navegador)
   const boardEvents: BoardEvent[] = events.map((e) => ({
@@ -34,7 +35,7 @@ export default async function TableroPage({ params }: PageProps<'/[locale]/table
 
   return (
     <>
-      <h1 className="sr-only">Tablero: la historia de la danza jazz década por década</h1>
+      <h1 className="sr-only">{t('heading')}</h1>
       <Board events={boardEvents} />
     </>
   );

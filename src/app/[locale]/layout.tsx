@@ -20,9 +20,19 @@ const marker = Permanent_Marker({
 
 const atkinson = Atkinson_Hyperlegible({
   weight: ['400', '700'],
-  style: ['normal', 'italic'],
+  style: 'normal',
   subsets: ['latin'],
   variable: '--font-atkinson',
+  display: 'swap',
+});
+
+// Cursiva sólo en 400 (títulos de libros en APA, citas): un archivo menos que precargar.
+// La negrita cursiva, que casi no se usa, la sintetiza el navegador.
+const atkinsonItalic = Atkinson_Hyperlegible({
+  weight: '400',
+  style: 'italic',
+  subsets: ['latin'],
+  variable: '--font-atkinson-italic',
   display: 'swap',
 });
 
@@ -56,7 +66,7 @@ export default async function LocaleLayout({ children, modal, params }: LayoutPr
   const messages = await getMessages({ locale });
 
   return (
-    <html lang={locale} className={`${marker.variable} ${atkinson.variable}`}>
+    <html lang={locale} className={`${marker.variable} ${atkinson.variable} ${atkinsonItalic.variable}`}>
       <body className="flex min-h-dvh flex-col">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <AuthProvider>

@@ -24,6 +24,7 @@ import {
 import type { z } from 'zod';
 import { compareEvents } from '@/lib/order';
 import { plain } from '@/lib/plain';
+import { localize } from './localize';
 import { CONTENT_TAG } from './tags';
 
 export type PublicNote = Note & { id: string };
@@ -72,8 +73,28 @@ function onlyBetween<T extends { from: string; to: string }>(edges: T[], people:
   return edges.filter((e) => ids.has(e.from) && ids.has(e.to));
 }
 
-/** Todo el contenido público (publicado y fuera de la papelera), cacheado. */
-export async function getPublicContent(): Promise<PublicContent> {
+/**
+ * Todo el contenido público (publicado y fuera de la papelera), en el idioma pedido.
+ * Lo que no tiene traducción queda en español.
+ */
+export async function getPublicContent(locale = 'es'): Promise<PublicContent> {
+  const content = await loadContent();
+  if (locale === 'es') return content;
+  const l = <T extends { i18n?: Record<string, Record<string, string> | undefined> }>(xs: T[]) => xs.map((x) => localize(x, locale));
+  return {
+    ...content,
+    events: l(content.events),
+    people: l(content.people),
+    places: l(content.places),
+    sources: l(content.sources),
+    lineage: l(content.lineage),
+    styles: l(content.styles),
+    pages: l(content.pages),
+  };
+}
+
+/** Lectura cacheada (Firestore o semilla). */
+async function loadContent(): Promise<PublicContent> {
   'use cache';
   cacheTag(CONTENT_TAG);
   cacheLife('days');
@@ -117,8 +138,8 @@ export async function getPublicContent(): Promise<PublicContent> {
   };
 }
 
-export async function getEventBySlug(slug: string) {
-  const content = await getPublicContent();
+export async function getEventBySlug(slug: string, locale?: string) {
+  const content = await getPublicContent(locale);
   const index = content.events.findIndex((e) => e.slug === slug);
   if (index === -1) return null;
   const event = content.events[index];
@@ -135,8 +156,8 @@ export async function getEventBySlug(slug: string) {
 export type EventDetailData = NonNullable<Awaited<ReturnType<typeof getEventBySlug>>>;
 
 /** Ficha de persona: datos, relaciones públicas, tarjetas del tablero y notas públicas. */
-export async function getPersonBySlug(slug: string) {
-  const content = await getPublicContent();
+export async function getPersonBySlug(slug: string, locale?: string) {
+  const content = await getPublicContent(locale);
   const person = content.people.find((p) => p.slug === slug);
   if (!person) return null;
   return {

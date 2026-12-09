@@ -21,6 +21,7 @@ import {
   toInt,
 } from '../fields';
 import { MediaListEditor } from './MediaListEditor';
+import { cleanI18n, TranslationFields, type I18n } from './TranslationFields';
 
 type Draft = Omit<DanceEvent, 'createdAt' | 'updatedAt' | 'deletedAt' | 'i18n'>;
 
@@ -68,6 +69,7 @@ export default function EventForm({ id, onDone }: { id?: string; onDone: () => v
   const [slugTouched, setSlugTouched] = useState(Boolean(existing));
   const [labelTouched, setLabelTouched] = useState(Boolean(existing?.dateLabel));
   const [tagsText, setTagsText] = useState((existing?.tags ?? []).join(', '));
+  const [i18n, setI18n] = useState<I18n>(existing?.i18n ?? {});
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -104,7 +106,7 @@ export default function EventForm({ id, onDone }: { id?: string; onDone: () => v
       .filter(Boolean);
     const yearChanged = existing && existing.year !== d.year;
     const order = !existing || yearChanged ? defaultOrder(d.year) : d.order;
-    const candidate = { ...d, tags, order, era: d.year != null ? eraFromYear(d.year) : d.era };
+    const candidate = { ...d, tags, order, era: d.year != null ? eraFromYear(d.year) : d.era, i18n: cleanI18n(i18n) ?? {} };
     const parsed = eventSchema.safeParse(candidate);
     if (!parsed.success) {
       const issue = parsed.error.issues[0];
@@ -257,6 +259,17 @@ export default function EventForm({ id, onDone }: { id?: string; onDone: () => v
         />
       )}
       {!existing && <p className="text-sm text-kraft-900">Las fotos, videos y materiales se agregan después de crear la tarjeta.</p>}
+
+      <TranslationFields
+        value={i18n}
+        onChange={setI18n}
+        fields={[
+          { key: 'title', label: 'Título' },
+          { key: 'dateLabel', label: 'Fecha a mostrar' },
+          { key: 'summary', label: 'Resumen', markdown: true, rows: 3 },
+          { key: 'body', label: 'Texto', markdown: true, rows: 8 },
+        ]}
+      />
 
       <StatusFields status={d.status} verified={d.verified} onStatus={(v) => set('status', v)} onVerified={(v) => set('verified', v)} />
 

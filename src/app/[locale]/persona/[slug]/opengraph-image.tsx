@@ -11,9 +11,9 @@ export async function generateStaticParams() {
   return people.map((p) => ({ slug: p.slug }));
 }
 
-export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const data = await getPersonBySlug(slug);
+export default async function Image({ params }: { params: Promise<{ locale: string; slug: string }> }) {
+  const { locale, slug } = await params;
+  const data = await getPersonBySlug(slug, locale);
   if (!data) return ogCard({ title: 'Linaje de la danza jazz' });
   const { person } = data;
   return ogCard({ over: ['Linaje', lifeDates(person).replace('★', 'n.')].filter(Boolean).join(' · '), title: person.name, text: person.bio.replace(/[*_#>]/g, '') });

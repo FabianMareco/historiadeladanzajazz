@@ -10,9 +10,9 @@ export async function generateStaticParams() {
   return events.map((e) => ({ slug: e.slug }));
 }
 
-export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const data = await getEventBySlug(slug);
+export default async function Image({ params }: { params: Promise<{ locale: string; slug: string }> }) {
+  const { locale, slug } = await params;
+  const data = await getEventBySlug(slug, locale);
   if (!data) return ogCard({ title: 'Historia de la danza jazz' });
   const { event } = data;
   return ogCard({ over: event.dateLabel || undefined, title: event.title, text: event.summary, highlight: event.isDance });

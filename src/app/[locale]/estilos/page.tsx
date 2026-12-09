@@ -2,16 +2,16 @@ import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { StylesGrid } from '@/components/styles/StylesGrid';
 import { getPublicContent } from '@/lib/content';
+import { pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Estilos del jazz',
-  description: 'Jazz vernáculo, jazz teatral, Modern Jazz, jazz lírico, Contemporary Jazz y Jazz Fusion: rasgos, referentes y videos.',
-};
+export async function generateMetadata({ params }: PageProps<'/[locale]/estilos'>): Promise<Metadata> {
+  return pageMetadata('estilos', (await params).locale);
+}
 
 export default async function EstilosPage({ params }: PageProps<'/[locale]/estilos'>) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const content = await getPublicContent();
+  const content = await getPublicContent(locale);
   return (
     <StylesGrid
       styles={content.styles}

@@ -1,16 +1,14 @@
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
-import { Suspense } from 'react';
 import { Presentation, type Slide, type SlideEvent } from '@/components/present/Presentation';
 import { getPublicContent } from '@/lib/content';
+import { pageMetadata } from '@/lib/seo';
 import { ERA_LABELS, SUB_ERA_LABELS } from '@/lib/eras';
 import { ERAS, SUB_ERAS, type DanceEvent } from '@/lib/schema';
 
-export const metadata: Metadata = {
-  title: 'Presentar',
-  description: 'Modo clase: el tablero en diapositivas a pantalla completa, década por década. Con teclado o deslizando.',
-  robots: { index: false },
-};
+export async function generateMetadata({ params }: PageProps<'/[locale]/presentar'>): Promise<Metadata> {
+  return pageMetadata('presentar', (await params).locale, { robots: { index: false } });
+}
 
 /** Línea principal del linaje, en orden (para la diapositiva de cierre). */
 const MAIN_LINE = [
@@ -37,7 +35,7 @@ const toSlideEvent = (e: DanceEvent): SlideEvent => ({
 export default async function PresentarPage({ params }: PageProps<'/[locale]/presentar'>) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const content = await getPublicContent();
+  const content = await getPublicContent(locale);
 
   const slides: Slide[] = [];
   // Antes de 1900: una diapositiva por siglo
@@ -57,9 +55,5 @@ export default async function PresentarPage({ params }: PageProps<'/[locale]/pre
   const names = new Map(content.people.map((p) => [p.slug, p.name]));
   const lineage = MAIN_LINE.map((s) => names.get(s)).filter((n): n is string => !!n);
 
-  return (
-    <Suspense>
-      <Presentation slides={slides.filter((s) => s.events.length)} lineage={lineage} />
-    </Suspense>
-  );
+  return <Presentation slides={slides.filter((s) => s.events.length)} lineage={lineage} />;
 }

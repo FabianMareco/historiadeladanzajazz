@@ -1,8 +1,11 @@
 'use client';
 
-import { useSearchParams } from 'next/navigation';
+import { useUrlParam } from '@/lib/hooks/useUrlParam';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { Markdown } from '@/components/ui/Markdown';
+import dynamic from 'next/dynamic';
+
+// El texto completo se ve sólo al abrir una tarjeta
+const Markdown = dynamic(() => import('@/components/ui/Markdown').then((m) => m.Markdown));
 import { Link } from '@/i18n/navigation';
 import { CATEGORY_META } from '@/lib/categories';
 import type { Category } from '@/lib/schema';
@@ -56,13 +59,14 @@ export function Presentation({ slides: all, lineage }: Props) {
     return [{ key: 'inicio', label: '', events: [] } as Slide, ...decades, { key: 'hoy', label: '', events: [] } as Slide];
   }, [all, onlyDance]);
 
-  const search = useSearchParams();
-  const [index, setIndex] = useState(() =>
-    Math.max(
-      0,
-      slides.findIndex((s) => s.key === search.get('d')),
-    ),
-  );
+  // Diapositiva inicial desde ?d= (se lee al hidratar; ver useUrlParam)
+  const fromUrl = useUrlParam('d');
+  const [index, setIndex] = useState(0);
+  const [synced, setSynced] = useState(false);
+  if (!synced && fromUrl !== undefined) {
+    setSynced(true);
+    setIndex(Math.max(0, slides.findIndex((s) => s.key === fromUrl)));
+  }
   const current = slides[Math.min(index, slides.length - 1)];
 
   const go = useCallback(

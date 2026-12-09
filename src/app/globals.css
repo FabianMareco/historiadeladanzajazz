@@ -329,12 +329,22 @@
   height: 14px;
   fill: currentColor;
 }
+/* Cursiva: archivo propio de Atkinson (ver layout) */
+:where(em, i, cite, .italic) {
+  font-family: var(--font-atkinson-italic), var(--font-sans);
+}
+
 .lineage-flow .react-flow__attribution {
   background: transparent;
   font-size: 10px;
 }
 .lineage-flow .react-flow__attribution a {
   color: var(--color-kraft-700);
+  /* Área táctil mínima de 24 px (WCAG 2.5.8) sin agrandar el texto */
+  display: inline-block;
+  min-height: 24px;
+  padding: 6px 4px;
+  line-height: 12px;
 }
 
 .lineage-sheet {

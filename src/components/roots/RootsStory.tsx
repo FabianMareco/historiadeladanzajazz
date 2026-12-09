@@ -1,18 +1,31 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useEditor } from '@/components/admin/EditorHost';
-import { Markdown } from '@/components/ui/Markdown';
 import { Link } from '@/i18n/navigation';
 import { useAdminData, useLive } from '@/lib/admin/AdminData';
 import { useAuth } from '@/lib/auth/AuthProvider';
 import type { Page } from '@/lib/schema';
+import { ROOTS_BODY_CLASS } from './classes';
 import { RootsScene } from './RootsScene';
 
 type Section = Page['sections'][number];
 
+// El público recibe el texto ya convertido en el servidor; el intérprete de Markdown
+// sólo se descarga para ver en vivo lo que edita un admin.
+const Markdown = dynamic(() => import('@/components/ui/Markdown').then((m) => m.Markdown));
+
+
 /** Relato de Raíces: el texto avanza y la ilustración fija cambia con cada sección. */
-export function RootsStory({ page }: { page: Pick<Page, 'slug' | 'title' | 'sections'> | null }) {
+export function RootsStory({
+  page,
+  rendered,
+}: {
+  page: Pick<Page, 'slug' | 'title' | 'sections'> | null;
+  /** Texto de cada sección ya convertido en el servidor (por id de sección). */
+  rendered: Record<string, ReactNode>;
+}) {
   const { isAdmin } = useAuth();
   const { ready } = useAdminData();
   const livePages = useLive('pages');
@@ -88,7 +101,7 @@ export function RootsStory({ page }: { page: Pick<Page, 'slug' | 'title' | 'sect
               <h2 id={`raices-${s.id}`} className="marker mt-1 text-4xl leading-tight sm:text-5xl">
                 {s.title}
               </h2>
-              <Markdown className="roots-body mt-5 max-w-[60ch] text-lg leading-relaxed sm:text-xl">{s.body}</Markdown>
+              {!live && rendered[s.id] ? rendered[s.id] : <Markdown className={ROOTS_BODY_CLASS}>{s.body}</Markdown>}
             </section>
           ))}
 

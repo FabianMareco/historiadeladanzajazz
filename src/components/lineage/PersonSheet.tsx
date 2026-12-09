@@ -42,6 +42,7 @@ export function PersonSheet({
   admin,
   tools,
 }: Props) {
+  const Sub = H === 'h1' ? 'h2' : 'h3';
   const rel = relationsOf(p.slug, edges);
   const other = (e: GraphEdge) => (e.from === p.slug ? e.to : e.from);
   const inst = p.kind === 'institucion';
@@ -107,9 +108,9 @@ export function PersonSheet({
 
       {events.length > 0 && (
         <section aria-labelledby={headingId ? `${headingId}-tarjetas` : undefined}>
-          <h3 id={headingId ? `${headingId}-tarjetas` : undefined} className="marker text-xl">
+          <Sub id={headingId ? `${headingId}-tarjetas` : undefined} className="marker text-xl">
             En el tablero
-          </h3>
+          </Sub>
           <ul className="mt-3 space-y-2">
             {events.map((e) => (
               <li key={e.slug} className="flex items-baseline gap-2">
@@ -126,7 +127,7 @@ export function PersonSheet({
 
       {notes.length > 0 && (
         <section aria-label="Notas">
-          <h3 className="marker text-xl">Notas</h3>
+          <Sub className="marker text-xl">Notas</Sub>
           <ul className="mt-3 space-y-3">
             {notes.map((n) => (
               <li key={n.id} className="bg-paper/80 p-3 shadow-sm">

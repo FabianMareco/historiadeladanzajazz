@@ -1,4 +1,5 @@
-import { ERAS, type DanceEvent } from './schema';
+import type { DanceEvent } from './schema';
+import { ERAS } from './schema/constants';
 
 /** Orden inicial de una tarjeta: cronológico dentro de la fila (año × 1000). Sin año → al final. */
 export function defaultOrder(year: number | null | undefined, offset = 500): number {

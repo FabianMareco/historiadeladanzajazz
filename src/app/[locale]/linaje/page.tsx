@@ -1,19 +1,18 @@
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
-import { Suspense } from 'react';
 import { LineageView, type LineageEvent, type LineageNote } from '@/components/lineage/LineageView';
 import { getPublicContent } from '@/lib/content';
+import { pageMetadata } from '@/lib/seo';
 import type { GraphEdge, GraphPerson } from '@/lib/lineage';
 
-export const metadata: Metadata = {
-  title: 'Linaje',
-  description: 'El árbol de maestras y maestros de la danza jazz: de Denishawn y Jack Cole a Matt Mattox, Paul Steffens, Noemí Coelho y Manuel Vallejos.',
-};
+export async function generateMetadata({ params }: PageProps<'/[locale]/linaje'>): Promise<Metadata> {
+  return pageMetadata('linaje', (await params).locale);
+}
 
 export default async function LinajePage({ params }: PageProps<'/[locale]/linaje'>) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const content = await getPublicContent();
+  const content = await getPublicContent(locale);
 
   const people: GraphPerson[] = content.people.map((p) => ({
     slug: p.slug,
@@ -47,9 +46,5 @@ export default async function LinajePage({ params }: PageProps<'/[locale]/linaje
   const notes: LineageNote[] = content.notes.filter((n) => n.personId).map((n) => ({ id: n.id, body: n.body, personId: n.personId! }));
   const defaultStart = people.some((p) => p.slug === 'fabian-mareco') ? 'fabian-mareco' : (people.at(-1)?.slug ?? '');
 
-  return (
-    <Suspense>
-      <LineageView people={people} edges={edges} events={events} notes={notes} defaultStart={defaultStart} />
-    </Suspense>
-  );
+  return <LineageView people={people} edges={edges} events={events} notes={notes} defaultStart={defaultStart} />;
 }

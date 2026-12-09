@@ -29,6 +29,21 @@ function initials(name: string) {
     .join('');
 }
 
+/** Fechas con ★ y †: los símbolos se leen como palabras en lectores de pantalla. */
+function ReadableDates({ text }: { text: string }) {
+  const words: Record<string, string> = { '★': 'nacimiento', '†': 'muerte' };
+  return text.split(/([★†])/).map((part, i) =>
+    words[part] ? (
+      <span key={i}>
+        <span aria-hidden>{part}</span>
+        <span className="sr-only">{words[part]}</span>
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
+
 /** Persona o institución pinchada en el tablero del linaje. */
 function PersonNodeImpl({ data }: NodeProps<PersonFlowNode>) {
   const { person: p, main, trace, selected, admin, onOpen } = data;
@@ -59,7 +74,6 @@ function PersonNodeImpl({ data }: NodeProps<PersonFlowNode>) {
       <button
         type="button"
         onClick={() => onOpen(p.slug)}
-        aria-label={`${p.name}${dates ? `, ${dates.replace('★', 'nacimiento').replace('†', 'muerte')}` : ''}. Ver ficha`}
         className={`lineage-card nodrag nopan flex h-full w-full items-center gap-3 p-2.5 text-left ${inst ? 'lineage-card--inst' : ''} ${
           p.status === 'draft' ? 'lineage-card--draft' : ''
         }`}
@@ -88,11 +102,17 @@ function PersonNodeImpl({ data }: NodeProps<PersonFlowNode>) {
         )}
         <span className="min-w-0 flex-1">
           <span className="line-clamp-2 block text-[15px] leading-tight font-bold [text-wrap:balance]">{p.name}</span>
-          {dates && <span className="tabular mt-1 block text-[13px] whitespace-nowrap text-kraft-900">{dates}</span>}
+          {dates && (
+            <span className="tabular mt-1 block text-[13px] whitespace-nowrap text-kraft-900">
+              <span className="sr-only">, </span>
+              <ReadableDates text={dates} />
+            </span>
+          )}
           {!inst && p.roles.length > 0 && (
             <span className="mt-0.5 block truncate text-[12px] text-kraft-700">{p.roles.slice(0, 2).join(' · ')}</span>
           )}
         </span>
+        <span className="sr-only">. Ver ficha</span>
       </button>
       {pending && (
         <span className="absolute -top-2.5 right-1 rounded-sm bg-ink px-1.5 py-0.5 text-[11px] font-bold text-paper">

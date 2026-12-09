@@ -2,16 +2,16 @@ import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { StudyMode } from '@/components/study/StudyMode';
 import { getPublicContent } from '@/lib/content';
+import { pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Modo estudio',
-  description: 'Quiz, tarjetas de memoria y ordenar eventos en el tiempo, generados a partir del tablero y el linaje de la danza jazz.',
-};
+export async function generateMetadata({ params }: PageProps<'/[locale]/estudio'>): Promise<Metadata> {
+  return pageMetadata('estudio', (await params).locale);
+}
 
 export default async function EstudioPage({ params }: PageProps<'/[locale]/estudio'>) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const content = await getPublicContent();
+  const content = await getPublicContent(locale);
   const persons = new Set(content.people.filter((p) => p.kind === 'persona').map((p) => p.slug));
   return (
     <StudyMode

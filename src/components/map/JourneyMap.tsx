@@ -1,6 +1,6 @@
 'use client';
 
-import { useSearchParams } from 'next/navigation';
+import { useStateFromUrl } from '@/lib/hooks/useUrlParam';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { useEditor } from '@/components/admin/EditorHost';
 import { Link } from '@/i18n/navigation';
@@ -69,12 +69,11 @@ export function JourneyMap(props: Props) {
   const minYear = useMemo(() => Math.min(...places.map((p) => p.yearFrom ?? props.maxYear), props.maxYear), [places, props.maxYear]);
   const [year, setYear] = useState(props.maxYear);
 
-  const search = useSearchParams();
-  const [selected, setSelected] = useState<string | null>(() => search.get('parada'));
+  const [selected, setSelected] = useStateFromUrl<string | null>('parada', (v) => v, null);
   const select = useCallback((slug: string | null) => {
     setSelected(slug);
     setParam(slug);
-  }, []);
+  }, [setSelected]);
   const place = selected ? placeBy.get(selected) : undefined;
 
   // ── Recorrer el viaje: parada por parada, en el orden de la ruta ──

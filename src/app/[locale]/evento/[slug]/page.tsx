@@ -6,6 +6,8 @@ import { EventDetail } from '@/components/event/EventDetail';
 import { EventNav } from '@/components/event/EventNav';
 import { Link } from '@/i18n/navigation';
 import { getEventBySlug, getPublicContent } from '@/lib/content';
+import { alternates } from '@/lib/seo';
+import { getTranslations } from 'next-intl/server';
 
 export async function generateStaticParams() {
   const { events } = await getPublicContent();
@@ -13,22 +15,22 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps<'/[locale]/evento/[slug]'>): Promise<Metadata> {
-  const { slug } = await params;
-  const data = await getEventBySlug(slug);
-  if (!data) return { title: 'Tarjeta no encontrada', robots: { index: false } };
+  const { locale, slug } = await params;
+  const data = await getEventBySlug(slug, locale);
+  if (!data) return { title: (await getTranslations({ locale, namespace: 'Meta' }))('eventNotFound'), robots: { index: false } };
   const { event } = data;
   const description = event.summary || `${event.dateLabel} · Historia de la Danza Jazz`;
   return {
     title: event.title,
     description,
-    alternates: { canonical: `/evento/${event.slug}` },
+    alternates: alternates(`/evento/${event.slug}`, locale),
     openGraph: { type: 'article', title: event.title, description },
   };
 }
 
 async function EventPageContent({ params }: { params: PageProps<'/[locale]/evento/[slug]'>['params'] }) {
-  const { slug } = await params;
-  const data = await getEventBySlug(slug);
+  const { locale, slug } = await params;
+  const data = await getEventBySlug(slug, locale);
   if (!data) {
     // No publicada o inexistente. Un admin ve la vista previa del borrador.
     return (

@@ -18,7 +18,7 @@ Investigación y contenido: **Fabián Mareco**.
 | 5 | Mapa del viaje (ruta animada, deslizador de época) | ✔ |
 | 6 | Raíces (scrollytelling) y Estilos | ✔ |
 | 7 | Modo presentación y bibliografía | ✔ |
-| 8 | Modo estudio, i18n, SEO, PWA | pendiente |
+| 8 | Modo estudio, i18n, SEO, Open Graph, PWA, rendimiento | ✔ |
 
 ## Requisitos
 
@@ -79,6 +79,19 @@ npm run dev:emulators
    GOOGLE_APPLICATION_CREDENTIALS=ruta/al/service-account.json npm run seed
    ```
 
+## Secciones del sitio
+
+| Ruta | Qué es |
+|---|---|
+| `/tablero` | Línea de tiempo década por década, con filtros, buscador e interruptor «Solo danza» |
+| `/mapa` | El viaje de África a Buenos Aires: ruta animada, deslizador de época, «Recorrer el viaje» |
+| `/linaje` | Árbol de maestras y maestros, fichas, «Ver mi linaje» y vista de lista |
+| `/raices` | La tesis, contada con scroll; los recuadros punteados `[CITA A COMPLETAR — Stearns p. __]` marcan citas a completar con el libro |
+| `/estilos` | Los estilos del jazz con rasgos, referentes y videos |
+| `/bibliografia` | Fuentes en APA, con las tarjetas que las citan |
+| `/presentar` | Modo clase a pantalla completa: flechas o deslizar, `F` pantalla completa, alto contraste |
+| `/estudio` | Quiz, tarjetas de memoria y ordenar en el tiempo (sólo usa relaciones verificadas) |
+
 ## Contenido semilla
 
 Está en `src/content/seed/` (tarjetas, personas, lugares, fuentes y notas privadas con las correcciones del tablero físico).
@@ -138,6 +151,23 @@ Ver [`.env.example`](.env.example).
 | `npm run seed` | Carga el contenido semilla (`--emulator`, `--force`) |
 | `npm run admins:add` | Agrega admins (`--emulator` para local) |
 | `npm run deploy:rules` | Publica reglas e índices de Firestore y Storage |
+
+## Idiomas (inglés y portugués)
+
+El sitio está preparado para tres idiomas; por ahora se publica sólo en español (el idioma de la investigación). Para sumar inglés y/o portugués:
+
+1. Copiá `messages/es.json` a `messages/en.json` y `messages/pt.json`, y traducí los textos (menú, títulos, descripciones).
+2. En `src/i18n/routing.ts` sumá los idiomas: `locales: ['es', 'en', 'pt']`.
+3. Deploy. Se activan solos: las URL `/en/…` y `/pt/…`, el selector de idioma en el pie, los `hreflang` y el sitemap.
+
+El **contenido** (tarjetas) se traduce desde la administración: cada tarjeta tiene una sección desplegable *Traducciones* con título, fecha, resumen y texto en inglés y portugués. Lo que quede vacío se muestra en español, con un aviso en el pie. Todos los documentos aceptan el campo `i18n` (ver `docs/PLAN.md`), así que se puede sumar el mismo formulario a personas, estilos o fuentes. Varios textos de las vistas interactivas todavía están escritos en los componentes: hay que pasarlos a `messages/*.json` antes de publicar otro idioma.
+
+## SEO, Open Graph y PWA
+
+- Cada página tiene título, descripción, URL canónica y `hreflang`. `sitemap.xml` y `robots.txt` se generan solos (la administración y el modo presentación no se indexan).
+- Cada tarjeta y cada persona tiene su imagen para compartir (una tarjeta clavada sobre kraft) en `…/opengraph-image`.
+- Se puede instalar como app (manifest con atajos a Tablero, Presentar, Mapa y Linaje). El *service worker* (`public/sw.js`) guarda las secciones principales para **usar el sitio sin conexión en clase**: siempre intenta traer lo último publicado y, si no hay red, muestra la copia guardada. Si cambiás `sw.js`, subí `VERSION` para renovar la copia.
+- Rendimiento: el SDK de Firebase (~250 KB) sólo se descarga en `/admin` o si en ese navegador hay una sesión de admin abierta; quien visita el sitio no lo carga. Lighthouse móvil (mediana de 3 corridas, build de producción): rendimiento 92–95 en casi todas las páginas, 87–89 en Linaje (el árbol interactivo); accesibilidad, buenas prácticas y SEO 100.
 
 ## Seguridad
 

@@ -1,9 +1,8 @@
 'use client';
 
-import { collection, onSnapshot } from 'firebase/firestore';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useAuth } from '@/lib/auth/AuthProvider';
-import { getFirebase } from '@/lib/firebase/client';
+import { firebaseKit } from '@/lib/firebase/lazy';
 import { compareEvents } from '@/lib/order';
 import { plain } from '@/lib/plain';
 import type { DanceEvent, LineageEdge, Note, Page, Person, Place, Source, Style } from '@/lib/schema';
@@ -48,11 +47,13 @@ export function AdminDataProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<AdminDataState>(empty);
 
   useEffect(() => {
-    const fb = getFirebase();
-    if (!isAdmin || !fb) return;
+    // Con sesión de admin, Firebase ya está cargado (lo cargó AuthProvider)
+    const kit = firebaseKit();
+    if (!isAdmin || !kit) return;
+    const { fs, clients } = kit;
     const loaded = new Set<string>();
     const unsubs = NAMES.map((name) =>
-      onSnapshot(collection(fb.db, name), (snap) => {
+      fs.onSnapshot(fs.collection(clients.db, name), (snap) => {
         const docs = snap.docs.map((d) => ({ ...(plain(d.data({ serverTimestamps: 'estimate' })) as object), id: d.id }));
         loaded.add(name);
         setData((prev) => ({

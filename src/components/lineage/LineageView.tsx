@@ -1,24 +1,54 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useEditor } from '@/components/admin/EditorHost';
 import { Link } from '@/i18n/navigation';
 import { useAdminData, useLive } from '@/lib/admin/AdminData';
 import { useAuth } from '@/lib/auth/AuthProvider';
+import { useStateFromUrl } from '@/lib/hooks/useUrlParam';
 import { ancestry, layoutLineage, lifeDates, LINEAGE_META, validEdges, type GraphEdge, type GraphPerson } from '@/lib/lineage';
 import type { CameraTarget, Trace } from './LineageGraph';
-import { PersonSheet, type SheetEvent, type SheetNote } from './PersonSheet';
+import type { SheetEvent, SheetNote } from './PersonSheet';
 
-const LineageGraph = dynamic(() => import('./LineageGraph'), {
-  ssr: false,
-  loading: () => (
+// La ficha (con su intérprete de Markdown) se carga recién al elegir a alguien
+const PersonSheet = dynamic(() => import('./PersonSheet').then((m) => m.PersonSheet));
+
+function GraphLoading() {
+  return (
     <div className="grid h-full place-items-center">
       <p className="marker animate-pulse text-xl text-kraft-700">Armando el árbol…</p>
     </div>
-  ),
-});
+  );
+}
+
+const LineageGraph = dynamic(() => import('./LineageGraph'), { ssr: false, loading: GraphLoading });
+
+/**
+ * El árbol (React Flow) es lo más pesado de la página: se monta cuando su recuadro está
+ * por entrar en pantalla (en el celular queda debajo del texto) y con prioridad baja
+ * (useDeferredValue), para que la página responda mientras se dibuja.
+ */
+function useGraphReady() {
+  // Ref con estado: el recuadro aparece y desaparece al cambiar entre árbol y lista
+  const [el, setEl] = useState<HTMLDivElement | null>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    if (!el || near) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '300px 0px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [el, near]);
+  return [setEl, useDeferredValue(near)] as const;
+}
 
 export type LineageEvent = SheetEvent & { personIds: string[] };
 export type LineageNote = SheetNote & { personId: string; private?: boolean };
@@ -103,9 +133,9 @@ export function LineageView(props: Props) {
 
   const names = useMemo(() => new Map(people.map((p) => [p.slug, p.name])), [people]);
   // Estado propio (la URL se actualiza para poder compartir el link, ej. ?persona=jack-cole).
-  const search = useSearchParams();
-  const [selected, setSelected] = useState<string | null>(() => search.get('persona'));
-  const [view, setView] = useState<'arbol' | 'lista'>(() => (search.get('vista') === 'lista' ? 'lista' : 'arbol'));
+  const [boardRef, graphReady] = useGraphReady();
+  const [selected, setSelected] = useStateFromUrl<string | null>('persona', (v) => v, null);
+  const [view, setView] = useStateFromUrl<'arbol' | 'lista'>('vista', (v) => (v === 'lista' ? 'lista' : 'arbol'), 'arbol');
   const selectedPerson = selected ? people.find((p) => p.slug === selected) : undefined;
 
   const [camera, setCamera] = useState<CameraTarget>(null);
@@ -118,7 +148,7 @@ export function LineageView(props: Props) {
       setParam('persona', slug);
       if (slug && opts?.focus) look([slug], 1.1);
     },
-    [look],
+    [look, setSelected],
   );
 
   // ── Ver mi linaje ──────────────────────────────
@@ -281,17 +311,21 @@ export function LineageView(props: Props) {
               )}
             </div>
           </div>
-          <div className="lineage-board relative h-[72svh] min-h-[520px] overflow-hidden">
-            <LineageGraph
-              people={people}
-              edges={edges}
-              admin={admin}
-              selected={selected}
-              onSelect={(slug) => select(slug)}
-              trace={trace}
-              camera={camera}
-              initialIds={initialIds}
-            />
+          <div ref={boardRef} className="lineage-board relative h-[72svh] min-h-[520px] overflow-hidden">
+            {graphReady ? (
+              <LineageGraph
+                people={people}
+                edges={edges}
+                admin={admin}
+                selected={selected}
+                onSelect={(slug) => select(slug)}
+                trace={trace}
+                camera={camera}
+                initialIds={initialIds}
+              />
+            ) : (
+              <GraphLoading />
+            )}
 
             {selectedPerson && (
               <aside
