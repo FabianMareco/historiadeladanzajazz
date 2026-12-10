@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
+import { SITE_URL } from '@/lib/seo';
 import { AuthProvider } from '@/lib/auth/AuthProvider';
 import { AdminRoot } from '@/components/admin/AdminRoot';
 import { SiteHeader } from '@/components/layout/SiteHeader';
@@ -44,7 +45,7 @@ export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Pr
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'Site' });
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
+    metadataBase: new URL(SITE_URL),
     title: { default: t('title'), template: `%s · ${t('title')}` },
     description: t('description'),
     authors: [{ name: t('author') }],

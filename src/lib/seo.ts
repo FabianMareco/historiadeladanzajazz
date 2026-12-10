@@ -2,7 +2,12 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000').replace(/\/$/, '');
+/**
+ * URL pública del sitio. Si no se configuró NEXT_PUBLIC_SITE_URL, en Vercel se usa
+ * el dominio de producción (o el de la vista previa); en local, localhost.
+ */
+const vercelHost = process.env.VERCEL_ENV === 'production' ? process.env.VERCEL_PROJECT_PRODUCTION_URL : process.env.VERCEL_URL;
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || (vercelHost ? `https://${vercelHost}` : 'http://localhost:3000')).replace(/\/$/, '');
 
 /** Ruta pública de una página en un idioma (el español va sin prefijo). */
 export function localePath(path: string, locale: string): string {
