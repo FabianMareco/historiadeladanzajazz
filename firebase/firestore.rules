@@ -1,0 +1,109 @@
+rules_version = '2';
+
+// Historia de la Danza Jazz — reglas de Firestore
+// Lectura pública: sólo contenido publicado y no borrado.
+// Escritura: sólo admins (emails listados en /admins/{email}).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email.lower()));
+    }
+
+    function isPublic(d) {
+      return d.status == 'published' && d.get('deletedAt', null) == null;
+    }
+
+    function validStatus(d) {
+      return d.status in ['draft', 'published'] && d.verified is bool;
+    }
+
+    // Colecciones editables con estado borrador/publicado
+    match /events/{id} {
+      allow read: if isPublic(resource.data) || isAdmin();
+      allow create, update: if isAdmin()
+        && validStatus(request.resource.data)
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.category in ['contexto', 'estilo', 'persona', 'tecnologia', 'argentina', 'linaje'];
+      allow delete: if isAdmin();
+    }
+
+    match /people/{id} {
+      allow read: if isPublic(resource.data) || isAdmin();
+      allow create, update: if isAdmin()
+        && validStatus(request.resource.data)
+        && request.resource.data.name is string
+        && request.resource.data.kind in ['persona', 'institucion'];
+      allow delete: if isAdmin();
+    }
+
+    match /lineage/{id} {
+      allow read: if isPublic(resource.data) || isAdmin();
+      allow create, update: if isAdmin()
+        && validStatus(request.resource.data)
+        && request.resource.data.type in ['alumno_de', 'influencia', 'colega', 'institucion'];
+      allow delete: if isAdmin();
+    }
+
+    match /places/{id} {
+      allow read: if isPublic(resource.data) || isAdmin();
+      allow create, update: if isAdmin()
+        && validStatus(request.resource.data)
+        && request.resource.data.lat is number
+        && request.resource.data.lng is number;
+      allow delete: if isAdmin();
+    }
+
+    match /sources/{id} {
+      allow read: if isPublic(resource.data) || isAdmin();
+      allow create, update: if isAdmin()
+        && validStatus(request.resource.data)
+        && request.resource.data.apa is string;
+      allow delete: if isAdmin();
+    }
+
+    match /styles/{id} {
+      allow read: if isPublic(resource.data) || isAdmin();
+      allow write: if isAdmin() && validStatus(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /pages/{id} {
+      allow read: if isPublic(resource.data) || isAdmin();
+      allow write: if isAdmin() && validStatus(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Notas: públicas o privadas (las privadas sólo las leen admins)
+    match /notes/{id} {
+      allow read: if (resource.data.visibility == 'public' && resource.data.get('deletedAt', null) == null)
+        || isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.visibility in ['public', 'private']
+        && request.resource.data.body is string;
+      allow delete: if isAdmin();
+    }
+
+    // Lista de administradores
+    match /admins/{email} {
+      allow read: if isAdmin()
+        || (signedIn() && request.auth.token.email_verified == true
+            && request.auth.token.email.lower() == email);
+      allow create, update: if isAdmin();
+      // Un admin no puede quitarse a sí mismo (evita quedar sin admins)
+      allow delete: if isAdmin() && request.auth.token.email.lower() != email;
+    }
+
+    // Todo lo demás: cerrado
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

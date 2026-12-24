@@ -1,0 +1,46 @@
+rules_version = '2';
+
+// Historia de la Danza Jazz — reglas de Storage
+// Lectura pública; escritura sólo admins, con tipos y tamaños limitados.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && firestore.exists(/databases/(default)/documents/admins/$(request.auth.token.email.lower()));
+    }
+
+    function mb(n) {
+      return n * 1024 * 1024;
+    }
+
+    match /images/{path=**} {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource.size < mb(10)
+        && request.resource.contentType.matches('image/(jpeg|png|webp|avif|gif)');
+      allow delete: if isAdmin();
+    }
+
+    match /materials/{path=**} {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource.size < mb(25)
+        && request.resource.contentType.matches('application/pdf|image/.*|audio/.*|text/plain');
+      allow delete: if isAdmin();
+    }
+
+    match /videos/{path=**} {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource.size < mb(50)
+        && request.resource.contentType.matches('video/(mp4|webm)');
+      allow delete: if isAdmin();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

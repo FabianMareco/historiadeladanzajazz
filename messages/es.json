@@ -1,0 +1,98 @@
+{
+  "Site": {
+    "title": "Historia de la Danza Jazz",
+    "description": "Un tablero de investigación vivo: la historia de la danza jazz desde sus raíces africanas hasta su llegada y desarrollo en Argentina.",
+    "author": "Fabián Mareco"
+  },
+  "Nav": {
+    "home": "Inicio",
+    "board": "Tablero",
+    "map": "Mapa",
+    "lineage": "Linaje",
+    "roots": "Raíces",
+    "styles": "Estilos",
+    "bibliography": "Bibliografía",
+    "present": "Presentar",
+    "study": "Estudio",
+    "skip": "Saltar al contenido",
+    "menu": "Menú"
+  },
+  "Home": {
+    "intro": "De los pueblos de África Occidental y Central arrancados de sus tierras a las aulas de Buenos Aires: el linaje de la danza jazz sigue vivo.",
+    "ways": "Cuatro formas de recorrer la historia",
+    "boardTitle": "Tablero",
+    "boardText": "La línea de tiempo, década por década.",
+    "mapTitle": "Mapa",
+    "mapText": "El viaje: de África a Buenos Aires.",
+    "lineageTitle": "Linaje",
+    "lineageText": "El árbol de maestras y maestros.",
+    "rootsTitle": "Raíces",
+    "rootsText": "La tesis: el caldo de cultivo del jazz.",
+    "soon": "En construcción",
+    "cta": "Entrar al tablero",
+    "ctaLineage": "Ver el linaje",
+    "enter": "Entrar"
+  },
+  "Admin": {
+    "title": "Administración",
+    "signIn": "Ingresar con Google",
+    "signOut": "Cerrar sesión",
+    "signedInAs": "Sesión iniciada como {email}",
+    "notAdmin": "Esta cuenta no tiene permisos de edición. Pedile a un administrador que agregue tu email.",
+    "isAdmin": "Tenés permisos de edición.",
+    "notConfigured": "Firebase todavía no está configurado. El sitio muestra el contenido semilla incluido; para editar, completá las variables de entorno (ver README).",
+    "loading": "Cargando…"
+  },
+  "NotFound": {
+    "title": "Esta tarjeta no está en el tablero",
+    "back": "Volver al inicio"
+  },
+  "Meta": {
+    "tablero": {
+      "title": "Tablero",
+      "description": "La historia de la danza jazz, década por década: estilos, personas, contexto histórico y el linaje argentino.",
+      "heading": "Tablero: la historia de la danza jazz década por década"
+    },
+    "mapa": {
+      "title": "Mapa del viaje",
+      "description": "De África Occidental y Central a Buenos Aires: las rutas de la trata, Congo Square, Harlem, Hollywood y Broadway en un mapa con ruta animada y deslizador de época."
+    },
+    "linaje": {
+      "title": "Linaje",
+      "description": "El árbol de maestras y maestros de la danza jazz: de Denishawn y Jack Cole a Matt Mattox, Paul Steffens, Noemí Coelho y Manuel Vallejos."
+    },
+    "raices": {
+      "title": "Raíces",
+      "description": "La tesis del sitio: la danza jazz empieza a gestarse con la trata transatlántica de personas esclavizadas. Culturas de movimiento, encuentro forzado y los rasgos que pasan al jazz."
+    },
+    "estilos": {
+      "title": "Estilos del jazz",
+      "description": "Jazz vernáculo, jazz teatral, Modern Jazz, jazz lírico, Contemporary Jazz y Jazz Fusion: rasgos, referentes y videos."
+    },
+    "bibliografia": {
+      "title": "Bibliografía",
+      "description": "Fuentes de la investigación en formato APA: Stearns & Stearns, Giordano, Casalla y más, con las tarjetas que las citan."
+    },
+    "estudio": {
+      "title": "Modo estudio",
+      "description": "Quiz, tarjetas de memoria y ordenar eventos en el tiempo, generados a partir del tablero y el linaje de la danza jazz."
+    },
+    "presentar": {
+      "title": "Presentar",
+      "description": "Modo clase: el tablero en diapositivas a pantalla completa, década por década. Con teclado o deslizando."
+    },
+    "eventNotFound": "Tarjeta no encontrada",
+    "personNotFound": "Persona no encontrada"
+  },
+  "Footer": {
+    "research": "Investigación de {author}",
+    "more": "Más formas de usar el sitio",
+    "language": "Idioma",
+    "contentNote": "El contenido de la investigación está en español; lo que todavía no tiene traducción se muestra en el original."
+  },
+  "Locales": {
+    "es": "Español",
+    "en": "English",
+    "pt": "Português"
+  }
+}
